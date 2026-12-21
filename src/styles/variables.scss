@@ -1,0 +1,67 @@
+// Переменные темы и сетки
+:root {
+  color-scheme: light;
+  // Светлая тема (по умолчанию, базовая)
+  --color-bg: #f0e3d7;
+  --color-surface: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-muted: #5c5c5c;
+  --color-border: #696969;
+  // --color-accent: #109a20;
+  --color-accent: #b11313;
+  --color-accent-fon: #f2c11d;
+  --color-danger: #ff0059e7;
+
+  // Сетка
+  --container-max: 1280px;
+  --container-pad: 16px;
+  --header-h: 64px;
+
+  // Шрифты
+  --font-heading: "Manrope", sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+// Тёмная тема: только по явному переключению (data-theme='dark')
+:root[data-theme="dark"] {
+  --color-bg: #161616;
+  --color-surface: #1f1f1f;
+  --color-text: #ececec;
+  --color-text-muted: #a0a0a0;
+  --color-border: #aaaaaa;
+  --color-accent: #4d8dff;
+}
+
+// Брейкпоинты
+$bp-sm: 480px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1440px;
+
+@mixin up($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+
+// Фон секции: базовый (bg) или чередующийся (surface)
+@mixin section-bg($alt: false) {
+  @if $alt {
+    background: var(--color-surface);
+  } @else {
+    background: var(--color-bg);
+  }
+}
+
+// Базовая вертикальная ритмика секции
+@mixin section-space {
+  padding-block: 48px;
+
+  @include up($bp-md) {
+    padding-block: 64px;
+  }
+
+  @include up($bp-lg) {
+    padding-block: 64px;
+  }
+}
