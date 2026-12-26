@@ -1,0 +1,62 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import SectionRenderer from "./components/section-renderer/SectionRenderer.astro";
+import type { SectionData } from "./types/section";
+
+const section: SectionData = {
+  id: 123,
+  style: `
+    .hero__content { display: grid; gap: 1rem; }
+    .widget-info, .widget-banner { border: 1px solid #ccc; padding: 0.75rem; }
+  `,
+  page: {
+    title: "Демо страница",
+  },
+  payload: {
+    image: "f113a893-7e88-4607-afe2-24517dd27ada",
+    btns: [
+      { title: "Контакты", url: "#contacts" },
+      { title: "Лицензии", url: "#lic" },
+    ],
+  },
+  code: `
+<div class="hero">
+    <div class="hero__content">
+        <h2>{{title}}</h2>
+
+        <!-- 1. Серверный React-виджет -->
+        <widget-info title="Серверный React" />
+
+        <!-- 2. Виджет с вложенным HTML и другим виджетом внутри -->
+        <widget-info title="Вложенный React">
+          <p>Текст из Liquid: <strong>{{ title }}</strong></p>
+          <widget-demo title="Клиентский внутри серверного" template="nested" />
+        </widget-info>
+
+        <!-- 3. Короткий Astro-виджет со слотами -->
+        <x-banner title="Короткий Astro-тег" accent>
+          <p>Контент в default-слот</p>
+          <div slot="actions">
+            <a href="#order" class="btn">Кнопка в slot="actions"</a>
+            <widget-demo title="Кликни меня" template="inline" />
+          </div>
+        </x-banner>
+
+        <widget-tags>
+          <widget-tag>1С Предприятие</widget-tag>
+          <widget-tag>Автоматизация</widget-tag>
+          <widget-tag>Комплексные решения</widget-tag>
+        </widget-tags>        
+    </div>
+</div>
+  `,
+};
+---
+
+<Layout>
+  <section class="demo-section">
+    <div class="container">
+      <SectionRenderer section={section} />
+    </div>
+  </section>
+</Layout>

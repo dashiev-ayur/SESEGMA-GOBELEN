@@ -1,0 +1,48 @@
+---
+import type { HTMLTag } from "astro/types";
+import { NodeType, type HTMLElement, type Node } from "node-html-parser";
+import { isWidgetTag, resolveWidgetName } from "../../config/widgets";
+import { extractWidgetProps, containsAnyWidget } from "../../lib/html-parser";
+import WidgetSlot from "./WidgetSlot.astro";
+
+interface Props {
+  node: Node;
+}
+
+const { node } = Astro.props;
+
+const isText = node.nodeType === NodeType.TEXT_NODE;
+const isElement = node.nodeType === NodeType.ELEMENT_NODE;
+const el = isElement ? (node as HTMLElement) : null;
+
+const tagName = el?.tagName?.toLowerCase() ?? "";
+const isWidget = isElement && isWidgetTag(tagName);
+
+const hasNestedWidgets = Boolean(
+  el && !isWidget && containsAnyWidget(el.innerHTML),
+);
+
+const Tag = (isElement && !isWidget ? tagName : "div") as HTMLTag;
+---
+
+{isText && <Fragment set:html={node.rawText} />}
+
+{isWidget && el && (
+  <WidgetSlot
+    name={resolveWidgetName(tagName)}
+    props={extractWidgetProps(el)}
+    childNodes={el.childNodes}
+  />
+)}
+
+{isElement && !isWidget && el && hasNestedWidgets && (
+  <Tag {...el.attributes}>
+    {el.childNodes.map((child: Node) => (
+      <Astro.self node={child} />
+    ))}
+  </Tag>
+)}
+
+{isElement && !isWidget && el && !hasNestedWidgets && (
+  <Fragment set:html={el.outerHTML} />
+)}

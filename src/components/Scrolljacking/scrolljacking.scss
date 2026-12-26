@@ -1,0 +1,54 @@
+.scrolljack {
+  // Высокая обёртка: прокрутка внутри неё = показ карточек
+  height: 350vh;
+  position: relative;
+
+  // Закреплённый экран секции
+  &__sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+    overflow: hidden;
+  }
+
+  &__head {
+    text-align: center;
+
+    h2 {
+      margin-bottom: 0;
+    }
+  }
+
+  &__viewport {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  // Горизонтальная лента: 4 слайда, ширина — 400% вьюпорта
+  &__track {
+    display: flex;
+    width: 400%;
+    will-change: transform;
+  }
+
+  &__slide {
+    flex: 0 0 25%;
+    display: flex;
+    justify-content: center;
+    padding-inline: 16px;
+  }
+
+  &__card {
+    width: 100%;
+    max-width: 560px;
+    min-height: 240px;
+    padding: 32px;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+  }
+}

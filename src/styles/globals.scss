@@ -24,7 +24,9 @@ body {
   display: flex;
   flex-direction: column;
   font-family: var(--font-body);
-  font-size: 16px;
+  // font-size: 16px;
+  font-size: clamp(14px, 1vw + 10px, 18px);
+
   line-height: 1.5;
   color: var(--color-text);
   background: var(--color-bg);
@@ -68,7 +70,7 @@ a {
 
 // Подпись-заглушка секции
 .section-label {
-  font-size: 13px;
+  font-size: 1rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -97,39 +99,63 @@ h3,
 h4 {
   color: var(--color-text);
   font-family: var(--font-heading);
-  line-height: 1em;
+  line-height: 1;
   margin: 0 0 1em 0;
+  letter-spacing: 0.02em; 
 }
 
 p {
   margin: 0 0 1em 0;
 }
+
 p.shorttitle {
   display: inline-block;
   font-family: var(--font-heading);
   font-weight: 500;
-  font-size: 14px;
+  font-size: 0.8rem;
   color: var(--color-accent);
   text-transform: uppercase;
-  margin-bottom: 12px;
-  padding: 4px 0px;
+  margin-bottom: 1em;
+  padding: 1em 0px;
   background-color: color-mix(in srgb, var(--color-accent-fon) 8%, transparent);
 }
+
 h1 {
-  font-size: 40px;
-  font-weight: 600;
-  margin-bottom: 24px;
+  font-size: 24px;
+  font-weight: 200;
+  margin-bottom: 1em;
   line-height: 1.1em;
+
+  @include up($bp-md) {
+    font-size: 36px;
+  }
+
+  @include up($bp-lg) {
+    font-size: 48px;
+  }
+
 }
+
+// Например, для 20px → 36px:
+// a = (36 - 20) / 672 * 100 = 2.38vw
+// b = 20 - 0.0238 * 768 = 20 - 18.28 = 1.72px
+// clamp(20px, 2.38vw + 1.72px, 36px)
+
+
 h2 {
-  font-size: 28px;
-  font-weight: 500;
-  margin-bottom: 20px;
-}
-h3 {
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 16px;
+  font-size: 22px;
+  font-weight: 200;
+  margin-bottom: 1em;
+  line-height: 1.1em;
+
+  @include up($bp-md) {
+    font-size: 24px;
+  }
+
+  @include up($bp-lg) {
+    font-size: 28px;
+  }
+
 }
 p.subtitle {
   font-weight: 400;

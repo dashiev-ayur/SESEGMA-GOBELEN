@@ -1,46 +1,22 @@
-# Astro Starter Kit: Basics
+// Agent relay - flow
+// Ghost complete - для AI ответов
+// Key reveal - для показа токенов
+// Fold send - кнопка отправки сообщения
+// Mention deck - для выбора ууслуг
+// Flip Card - переворачиваемая карточка
+// Bell toggle - получение подписок
+// Target Cursor - для выделения элементов
+// Crosshair
+// Star border
 
-```sh
-npm create astro@latest -- --template basics
-```
+// Lanyard - для портфолио фото
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+// Staggered menu
+// Line Sidebar - для сайта ковров
 
-## 🚀 Project Structure
+// Stack, Carousel - для показа в 1м фото нескольких
+// Tilted Card - карточка интересная
+// Massonry - фотогалерея
+// Folder - папки интересные
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
-
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+ «вертикальная прокрутка управляет горизонтальным перемещением контента» — наиболее точно называется Scrolljacking

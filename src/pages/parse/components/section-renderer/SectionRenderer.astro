@@ -1,0 +1,48 @@
+---
+import type { SectionData } from "../../types/section";
+import { liquidEngine } from "../../lib/liquid";
+import { parseSectionHtml } from "../../lib/html-parser";
+import HtmlNode from "./HtmlNode.astro";
+
+interface Props {
+  section: SectionData;
+}
+
+const { section } = Astro.props;
+
+const scopeAttr = `data-section-${section.id}`;
+const scopedCss =
+  typeof section.style === "string" && section.style.trim()
+    ? `@scope ([${scopeAttr}]) { ${section.style} }`
+    : "";
+
+const context = {
+  ...section.page,
+  ...section.payload,
+  cms_url: import.meta.env.PUBLIC_DIRECTUS_URL,
+};
+
+let rawHtml = "";
+let renderError: string | null = null;
+
+try {
+  rawHtml = await liquidEngine.parseAndRender(section.code ?? "", context);
+} catch (err) {
+  renderError = err instanceof Error ? err.message : String(err);
+  console.error(`[SectionRenderer #${section.id}] Liquid error:`, err);
+}
+
+const root = parseSectionHtml(rawHtml);
+---
+
+<div {...{ [scopeAttr]: "" }}>
+  {scopedCss && <style set:html={scopedCss} />}
+
+  {renderError && import.meta.env.DEV ? (
+    <pre style="padding: 12px; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; overflow-x: auto;">
+      Ошибка Liquid в секции #{section.id}: {renderError}
+    </pre>
+  ) : (
+    root.childNodes.map((node) => <HtmlNode node={node} />)
+  )}
+</div>

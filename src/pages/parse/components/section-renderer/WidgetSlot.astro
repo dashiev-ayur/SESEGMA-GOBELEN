@@ -1,0 +1,83 @@
+---
+import type { Node } from "node-html-parser";
+import type { WidgetProps } from "../../types/section";
+import { SHORT_WIDGET_TAGS } from "../../config/widgets";
+import { partitionSlotNodes } from "../../lib/html-parser";
+import HtmlNode from "./HtmlNode.astro";
+
+// React-виджеты
+import { WidgetInfo } from "../../widgets/WidgetInfo";
+import { WidgetDemo } from "../../widgets/WidgetDemo";
+import { WidgetTags, WidgetTag } from "../../widgets/WidgetTags";
+
+// Astro-виджеты
+import WidgetBanner from "../../widgets/WidgetBanner.astro";
+
+interface Props {
+  name: string;
+  props: WidgetProps;
+  childNodes?: Node[];
+}
+
+// Все зарегистрированные имена (виджеты с префиксом widget-* указываются без префикса)
+const REGISTERED_WIDGETS = [
+  "info",
+  "demo",
+  "tags",
+  "tag",
+  ...SHORT_WIDGET_TAGS,
+] as const;
+
+const { name, props, childNodes = [] } = Astro.props;
+const isKnown = (REGISTERED_WIDGETS as readonly string[]).includes(name);
+const hasChildren = childNodes.length > 0;
+const { defaultNodes, namedSlots } = partitionSlotNodes(childNodes);
+---
+
+{/* 1. Серверный React-виджет (<widget-info>) */}
+{name === "info" && (
+  <WidgetInfo {...(props as any)}>
+    {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
+  </WidgetInfo>
+)}
+
+{/* 2. Клиентский React-виджет (<widget-demo>) */}
+{name === "demo" && (
+  <WidgetDemo client:only="react" {...(props as any)}>
+    {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
+  </WidgetDemo>
+)}
+
+{/* 3. Короткий Astro-виджет (<x-banner>) с поддержкой именованных слотов */}
+{name === "x-banner" && (
+  <WidgetBanner {...(props as any)}>
+    {defaultNodes.map((child: Node) => (
+      <HtmlNode node={child} />
+    ))}
+
+    {namedSlots.map(({ name: slotName, node }) => (
+      <Fragment slot={slotName}>
+        <HtmlNode node={node} />
+      </Fragment>
+    ))}
+  </WidgetBanner>
+)}
+
+{/* 4. Виджет тегов */}
+{name === "tags" && (
+  <WidgetTags {...(props as any)}>
+    {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
+  </WidgetTags>
+)}
+
+{name === "tag" && (
+  <WidgetTag {...(props as any)}>
+    {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
+  </WidgetTag>
+)}
+
+{import.meta.env.DEV && !isKnown && (
+  <div style="padding: 8px 12px; margin: 8px 0; border: 1px dashed #ef4444; background: #fef2f2; color: #b91c1c; font-size: 13px; border-radius: 4px;">
+    Неизвестный виджет: <code>&lt;{name}&gt;</code>
+  </div>
+)}

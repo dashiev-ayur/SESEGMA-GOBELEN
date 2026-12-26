@@ -6,9 +6,9 @@
   --color-surface: #ffffff;
   --color-text: #1a1a1a;
   --color-text-muted: #5c5c5c;
-  --color-border: #696969;
+  --color-border: #555555;
   // --color-accent: #109a20;
-  --color-accent: #b11313;
+  --color-accent: #db4f0e;
   --color-accent-fon: #f2c11d;
   --color-danger: #ff0059e7;
 
@@ -24,11 +24,13 @@
 
 // Тёмная тема: только по явному переключению (data-theme='dark')
 :root[data-theme="dark"] {
-  --color-bg: #161616;
-  --color-surface: #1f1f1f;
+  --color-bg: #000;
+  --color-surface: #171716;
   --color-text: #ececec;
   --color-text-muted: #a0a0a0;
-  --color-border: #aaaaaa;
+  --color-border: #474747;
+  // --color-border: #444;
+  --color-border: #4c3a1e;
   --color-accent: #4d8dff;
 }
 

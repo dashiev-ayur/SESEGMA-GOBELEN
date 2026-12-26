@@ -4,17 +4,17 @@ import "../styles/globals.scss";
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-    
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
     <!--ШРИФТЫ-->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@100;200;300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link
@@ -22,7 +22,7 @@ import "../styles/globals.scss";
       rel="stylesheet"
     />
 
-		<meta name="generator" content={Astro.generator} />
+    <meta name="generator" content={Astro.generator} />
 
     <script is:inline>
       (() => {
@@ -32,9 +32,11 @@ import "../styles/globals.scss";
       })();
     </script>
 
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+    <title>Astro Basics</title>
+  </head>
+  <body>
+    <main class="page-main">
+      <slot />
+    </main>
+  </body>
 </html>
