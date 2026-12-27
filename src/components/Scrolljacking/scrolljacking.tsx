@@ -1,5 +1,11 @@
 import { useRef } from "react";
-import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import "./scrolljacking.scss";
 
 // Демо-карточки, которые показываются по очереди
@@ -35,8 +41,16 @@ function Card({
   progress: MotionValue<number>;
 }) {
   const center = (index + 0.5) / CARDS.length;
-  const opacity = useTransform(progress, [center - 0.18, center, center + 0.18], [0.35, 1, 0.35]);
-  const scale = useTransform(progress, [center - 0.18, center, center + 0.18], [0.94, 1, 0.94]);
+  const opacity = useTransform(
+    progress,
+    [center - 0.18, center, center + 0.18],
+    [0.35, 1, 0.35],
+  );
+  const scale = useTransform(
+    progress,
+    [center - 0.18, center, center + 0.18],
+    [0.94, 1, 0.94],
+  );
 
   return (
     <div className="scrolljack__slide">

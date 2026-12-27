@@ -6,7 +6,11 @@ interface Props {
   children?: ReactNode;
 }
 
-export const WidgetDemo = ({ title, template = "default", children }: Props) => {
+export const WidgetDemo = ({
+  title,
+  template = "default",
+  children,
+}: Props) => {
   const [count, setCount] = useState(1);
 
   return (

@@ -1,9 +1,7 @@
 {
-  // Prettier установлен только в astro/ — указываем путь к бинарю,
-  // иначе расширение Prettier в корне репо его не найдёт
-  "prettier.prettierPath": "./astro/node_modules/prettier",
-  // конфиг с prettier-plugin-astro тоже лежит в astro/
-  "prettier.configPath": "./astro/.prettierrc",
+  // Prettier и его плагины установлены в корне репо
+  "prettier.prettierPath": "./node_modules/prettier",
+  "prettier.configPath": "./.prettierrc",
   "prettier.requireConfig": true,
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",

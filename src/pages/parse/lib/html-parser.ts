@@ -15,7 +15,7 @@ const allTagsPattern = [
 
 const SELF_CLOSING_WIDGET_REGEX = new RegExp(
   `<(${allTagsPattern})([^>]*?)\\s*\\/>`,
-  "gi"
+  "gi",
 );
 
 const HAS_WIDGET_REGEX = new RegExp(`<(${allTagsPattern})(?:\\s|>|\\/)`, "i");
@@ -27,7 +27,7 @@ const HAS_WIDGET_REGEX = new RegExp(`<(${allTagsPattern})(?:\\s|>|\\/)`, "i");
 export function parseSectionHtml(rawHtml: string): HTMLElement {
   const normalizedHtml = rawHtml.replace(
     SELF_CLOSING_WIDGET_REGEX,
-    "<$1$2></$1>"
+    "<$1$2></$1>",
   );
 
   return parse(normalizedHtml, {
@@ -51,7 +51,7 @@ export function extractWidgetProps(el: HTMLElement): WidgetProps {
 
   for (const [key, value] of Object.entries(el.attributes)) {
     const camelKey = key.replace(/-([a-z])/g, (_, char: string) =>
-      char.toUpperCase()
+      char.toUpperCase(),
     );
 
     const isBooleanAttr =

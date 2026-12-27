@@ -15,7 +15,7 @@ liquidEngine.registerFilter(
 
     const cleanId = id.split("/").pop();
     return `${CMS_URL}/assets/${cleanId}?width=${width}&format=${format}&quality=80`;
-  }
+  },
 );
 
 liquidEngine.registerFilter("json", (value: unknown): string => {

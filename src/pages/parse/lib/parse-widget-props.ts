@@ -1,4 +1,6 @@
-export function parseWidgetProps(attrs: Record<string, string>): Record<string, any> {
+export function parseWidgetProps(
+  attrs: Record<string, string>,
+): Record<string, any> {
   const props: Record<string, any> = {};
 
   for (const [key, value] of Object.entries(attrs)) {
@@ -19,4 +21,3 @@ export function parseWidgetProps(attrs: Record<string, string>): Record<string, 
 
   return props;
 }
-
