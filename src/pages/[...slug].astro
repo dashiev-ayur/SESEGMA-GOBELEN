@@ -1,0 +1,109 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+import {
+  RESERVED_PATHS,
+  getAllPagesWithContent,
+  getPages,
+  getPageById,
+  buildPageTree,
+  flattenPageTree,
+  type ResolvedPage,
+} from "@/lib/fetchers";
+
+// 1. Статическая генерация (SSG)
+export async function getStaticPaths() {
+  const pages = await getAllPagesWithContent();
+  const tree = buildPageTree(pages);
+  const flatNodes = flattenPageTree(tree);
+
+  const seenPaths = new Set<string>();
+  const paths = [];
+
+  for (const node of flatNodes) {
+    const cleanPath = node.fullPath.replace(/^\/+|\/+$/g, "");
+
+    // Пропускаем конфликты со статическими роутами проекта
+    if (RESERVED_PATHS.has(cleanPath)) {
+      console.warn(
+        `[Astro SSG] Страница id=${node.id} пропущена: путь "/${cleanPath}" зарезервирован системой.`,
+      );
+      continue;
+    }
+
+    // Пропускаем дубликаты URL
+    if (seenPaths.has(cleanPath)) {
+      console.warn(
+        `[Astro SSG] Дубликат маршрута "/${cleanPath}" у страницы id=${node.id} пропущен.`,
+      );
+      continue;
+    }
+    seenPaths.add(cleanPath);
+
+    const { children, fullPath, ...pageData } = node;
+
+    paths.push({
+      // В Astro для корневого URL "/" в [...slug].astro передается undefined
+      params: { slug: cleanPath === "" ? undefined : cleanPath },
+      props: { page: pageData as ResolvedPage },
+    });
+  }
+
+  return paths;
+}
+
+// 2. Рендеринг (из props при SSG или динамически при SSR / Preview)
+let page = Astro.props.page as ResolvedPage | undefined;
+
+if (!page) {
+  const isPreview =
+    import.meta.env.DEV || Astro.url.searchParams.get("preview") === "true";
+
+  const currentSlug = Astro.params.slug?.replace(/^\/+|\/+$/g, "") ?? "";
+
+  if (RESERVED_PATHS.has(currentSlug)) {
+    return new Response(null, { status: 404, statusText: "Not Found" });
+  }
+
+  const pages = await getPages(isPreview);
+  const flatNodes = flattenPageTree(buildPageTree(pages));
+
+  const matchedNode = flatNodes.find(
+    (node) => node.fullPath.replace(/^\/+|\/+$/g, "") === currentSlug,
+  );
+
+  if (!matchedNode) {
+    return new Response(null, { status: 404, statusText: "Not Found" });
+  }
+
+  page = (await getPageById(matchedNode.id, isPreview)) ?? undefined;
+
+  if (!page) {
+    return new Response(null, { status: 404, statusText: "Not Found" });
+  }
+}
+---
+
+<Layout>
+  <section class="container">
+    <nav class="mb-6 text-sm text-gray-500">
+      <a href="/sitemap" class="hover:underline">
+        ← К дереву страниц
+      </a>
+    </nav>
+
+    <article>
+      <h1 class="text-3xl font-bold mb-4">{page.title}</h1>
+
+      {page.tags && page.tags.length > 0 && (
+        <div class="flex flex-wrap gap-2 mb-6">
+          {page.tags.map((tag) => (
+            <span class="px-2 py-1 text-xs bg-gray-100 rounded">{tag}</span>
+          ))}
+        </div>
+      )}
+
+      {page.content && <div class="prose max-w-none" set:html={page.content} />}
+    </article>
+  </section>
+</Layout>

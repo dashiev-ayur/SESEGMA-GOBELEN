@@ -1,0 +1,30 @@
+---
+import type { PageTreeNode } from "@/lib/fetchers";
+
+interface Props {
+  node: PageTreeNode;
+}
+
+const { node } = Astro.props;
+---
+
+<li>
+  <a href={node.fullPath}>{node.title}</a>
+  {node.short && <span>{node.short}</span>}
+
+  {node.children.length > 0 && (
+    <ul class="sitemap">
+      {node.children.map((child) => (
+        <Astro.self node={child} />
+      ))}
+    </ul>
+  )}
+</li>
+
+<style lang="scss" scoped>
+  ul.sitemap {
+    margin: 0 0 10px 28px;
+    li {
+    }
+  }
+</style>

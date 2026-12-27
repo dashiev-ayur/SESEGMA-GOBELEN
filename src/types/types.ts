@@ -1,19 +1,20 @@
-export interface Tenant {
-  id: number;
-  // добавьте остальные поля коллекции tenants при необходимости
-}
+export type PageStatus = "published" | "draft" | "archived";
 
 export interface Page {
   id: number;
+  parent: number | null;
+  slug: string | null;
+
   sort: number | null;
+  status: PageStatus;
+
   user_created: string;
   date_created: string;
   user_updated: string | null;
   date_updated: string | null;
-  tenant: number | Tenant;
-  slug: string;
+
   short: string | null;
-  title: string;
+  title: string | null;
   description: string | null;
   content: string | null;
   tags: string[] | null;
@@ -21,5 +22,4 @@ export interface Page {
 
 export interface DirectusSchema {
   pages: Page[];
-  tenants: Tenant[];
 }

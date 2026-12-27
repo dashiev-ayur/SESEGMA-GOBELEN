@@ -1,0 +1,33 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getPages, buildPageTree } from "@/lib/fetchers";
+import PageTreeItem from "@/components/PageTreeItem.astro";
+
+// Поддержка режима предпросмотра через query-параметр (?preview=true)
+const isPreview = Astro.url.searchParams.get("preview") === "true";
+
+const pages = await getPages(isPreview);
+const pageTree = buildPageTree(pages);
+---
+
+<Layout>
+  <section class="container">
+    <h1>Дерево страниц</h1>
+
+    {pageTree.length > 0 ? (
+      <ul class="sitemap">
+        {pageTree.map((node) => (
+          <PageTreeItem node={node} />
+        ))}
+      </ul>
+    ) : (
+      <p>Опубликованные страницы не найдены.</p>
+    )}
+  </section>
+</Layout>
+
+<style lang="scss" scoped>
+  ul.sitemap {
+    margin: 0 0 10px 28px;
+  }
+</style>
