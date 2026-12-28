@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./gallery.scss";
 
 export interface GalleryItem {
@@ -30,13 +30,35 @@ function isWide(index: number): boolean {
 
 export default function Gallery({ items }: Props) {
   const [tab, setTab] = useState<Tab>("available");
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const visible = items.filter((item) =>
     tab === "archive" ? Boolean(item.sold) : !item.sold,
   );
 
+  // Стрелки внутри tablist: переключение таба без выхода из него
+  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const keys: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowLeft: -1,
+    };
+    const step = keys[event.key];
+    if (!step) return;
+
+    event.preventDefault();
+    const index = TABS.findIndex((t) => t.id === tab);
+    const next = TABS[(index + step + TABS.length) % TABS.length];
+    setTab(next.id);
+    tabRefs.current[next.id]?.focus();
+  }
+
   return (
     <div className="gallery">
-      <div className="gallery__tabs" role="tablist" aria-label="Работы мастера">
+      <div
+        className="gallery__tabs"
+        role="tablist"
+        aria-label="Работы мастера"
+        onKeyDown={handleKeyDown}
+      >
         {TABS.map(({ id, label }) => {
           const count = items.filter((i) =>
             id === "archive" ? Boolean(i.sold) : !i.sold,
@@ -45,11 +67,15 @@ export default function Gallery({ items }: Props) {
           return (
             <button
               key={id}
+              ref={(node) => {
+                tabRefs.current[id] = node;
+              }}
               type="button"
               role="tab"
               id={`gallery-tab-${id}`}
               aria-selected={tab === id}
               aria-controls="gallery-panel"
+              tabIndex={tab === id ? 0 : -1}
               className={`gallery__tab${tab === id ? " gallery__tab--active" : ""}`}
               onClick={() => setTab(id)}
             >
@@ -111,14 +137,15 @@ export default function Gallery({ items }: Props) {
                 <span className="gallery__mark" aria-hidden="true" />
                 {item.sold
                   ? "В частной коллекции"
-                  : "Единственный экземпляр (1/1) · сертификат подлинности"}
+                  : "Единственный экземпляр 1/1 · сертификат подлинности"}
               </p>
 
               <div className="gallery__footer">
+                {/* У проданной работы статус уже сказан выше — цена не дублирует его */}
                 <span
                   className={`gallery__price${item.sold ? " gallery__price--sold" : ""}`}
                 >
-                  {item.price}
+                  {item.sold ? "Архив" : item.price}
                 </span>
                 <a
                   className="gallery__action"

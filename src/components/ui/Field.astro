@@ -65,8 +65,8 @@ const id = `field-${name}`;
     gap: 8px;
 
     &__label {
-      font-size: 0.7rem;
-      letter-spacing: 0.14em;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--color-text-muted);
     }
@@ -91,17 +91,28 @@ const id = `field-${name}`;
       }
 
       &:focus {
-        outline: none;
         border-bottom-color: var(--color-accent);
       }
 
+      // Видимая обводка фокуса: одна смена цвета 1px-линии недостаточна
       &:focus-visible {
-        outline: none;
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+      }
+
+      // Ошибка валидации без потери введённых данных
+      &:user-invalid {
+        border-bottom-color: var(--color-danger);
+      }
+
+      &:user-invalid + .field__hint,
+      &:user-invalid ~ .field__hint {
+        color: var(--color-danger);
       }
     }
 
     &__hint {
-      font-size: 0.75rem;
+      font-size: 0.8rem;
       color: var(--color-text-muted);
     }
   }

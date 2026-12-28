@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-28T18:00:37.992Z",
+        "reason": "Inter зафиксирован в docs/lending.md как текстовый шрифт пары Manrope+Inter; заменять на этапе дизайна без решения заказчика нельзя"
+      }
+    ]
+  }
+}

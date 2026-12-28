@@ -15,8 +15,29 @@ html {
   height: 100%;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  // Отступ под sticky-хедер при переходе по анкорам
-  scroll-padding-top: var(--header-h);
+  // Отступ под sticky-хедер при переходе по анкорам.
+  // На мобильном хедер двухрядный (бренд + строка анкоров)
+  scroll-padding-top: calc(var(--header-h) + 48px);
+
+  @include up($bp-md) {
+    scroll-padding-top: var(--header-h);
+  }
+}
+
+// Уважение к настройке «уменьшить движение»
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 body {
@@ -24,8 +45,12 @@ body {
   display: flex;
   flex-direction: column;
   font-family: var(--font-body);
-  // font-size: 16px;
-  font-size: clamp(14px, 1vw + 10px, 18px);
+  // 16px — нижняя граница читаемости подписей и полей
+  font-size: 16px;
+
+  @include up($bp-xl) {
+    font-size: 17px;
+  }
 
   line-height: 1.5;
   color: var(--color-text);
@@ -34,6 +59,15 @@ body {
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
+
+  // Браузерные поверхности — из палитры, а не по умолчанию
+  accent-color: var(--color-accent);
+  caret-color: var(--color-accent);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent-fon) 60%, transparent);
+  color: var(--color-text);
 }
 
 img,
@@ -68,12 +102,36 @@ a {
   }
 }
 
-// Подпись-заглушка секции
+// Подпись секции — единая точка определения (раньше дублировалась в index.astro)
 .section-label {
-  font-size: 1rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-text-muted);
+}
+
+// Ссылка «к содержанию» для клавиатуры
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 50;
+  padding: 12px 20px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: top 0.2s ease;
+
+  &:focus-visible {
+    top: 12px;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }
 
 // Контейнер: адаптивная ширина под устройства
@@ -124,7 +182,7 @@ h1 {
   font-size: 24px;
   font-weight: 200;
   margin-bottom: 1em;
-  line-height: 1.1em;
+  line-height: 1.15em;
 
   @include up($bp-md) {
     font-size: 36px;
@@ -144,7 +202,7 @@ h2 {
   font-size: 22px;
   font-weight: 200;
   margin-bottom: 1em;
-  line-height: 1.1em;
+  line-height: 1.15em;
 
   @include up($bp-md) {
     font-size: 24px;
@@ -153,6 +211,10 @@ h2 {
   @include up($bp-lg) {
     font-size: 28px;
   }
+}
+
+p {
+  text-wrap: pretty;
 }
 p.subtitle {
   font-weight: 400;
