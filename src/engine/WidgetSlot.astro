@@ -29,7 +29,7 @@ const { defaultNodes, namedSlots } = entry?.slots
 
 {/* Клиентский React-виджет: нужен статический импорт */}
 {entry?.clientOnly && name === "demo" && (
-  <DemoWidget client:only="react" {...props}>
+  <DemoWidget client:only="react" {...(props as any)}>
     {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
   </DemoWidget>
 )}

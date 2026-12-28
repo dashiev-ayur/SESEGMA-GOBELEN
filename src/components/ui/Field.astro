@@ -1,0 +1,120 @@
+---
+interface Props {
+  label: string;
+  name: string;
+  type?: "text" | "tel" | "email";
+  placeholder?: string;
+  required?: boolean;
+  textarea?: boolean;
+  options?: string[];
+  hint?: string;
+}
+
+const {
+  label,
+  name,
+  type = "text",
+  placeholder,
+  required = false,
+  textarea = false,
+  options,
+  hint,
+} = Astro.props;
+
+const id = `field-${name}`;
+---
+
+<label class="field" for={id}>
+  <span class="field__label">
+    {label}
+    {required && <span class="field__req" aria-hidden="true">*</span>}
+  </span>
+
+  {textarea ? (
+    <textarea
+      class="field__control"
+      id={id}
+      name={name}
+      rows="4"
+      placeholder={placeholder}
+      required={required}
+    />
+  ) : options ? (
+    <select class="field__control" id={id} name={name} required={required}>
+      {options.map((option) => (
+        <option value={option}>{option}</option>
+      ))}
+    </select>
+  ) : (
+    <input
+      class="field__control"
+      id={id}
+      name={name}
+      type={type}
+      placeholder={placeholder}
+      required={required}
+    />
+  )}
+
+  {hint && <span class="field__hint">{hint}</span>}
+</label>
+
+<style lang="scss">
+  .field {
+    display: grid;
+    gap: 8px;
+
+    &__label {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    &__req {
+      color: var(--color-accent);
+    }
+
+    &__control {
+      width: 100%;
+      padding: 12px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--color-border);
+      border-radius: 0;
+      color: var(--color-text);
+      transition: border-color 0.2s ease;
+
+      &::placeholder {
+        color: var(--color-text-muted);
+        opacity: 0.6;
+      }
+
+      &:focus {
+        outline: none;
+        border-bottom-color: var(--color-accent);
+      }
+
+      &:focus-visible {
+        outline: none;
+      }
+    }
+
+    &__hint {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  select.field__control {
+    appearance: none;
+    cursor: pointer;
+  }
+
+  textarea.field__control {
+    min-height: 96px;
+    resize: vertical;
+    border: 1px solid var(--color-border);
+    padding: 12px;
+  }
+</style>

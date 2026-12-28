@@ -1,0 +1,111 @@
+import { useState } from "react";
+import "./gallery.scss";
+
+export interface GalleryItem {
+  title: string;
+  img: string;
+  price: string;
+  sold?: boolean;
+  size?: string;
+  tones?: string;
+}
+
+interface Props {
+  items: GalleryItem[];
+}
+
+type Tab = "available" | "archive";
+
+const TABS: Array<{ id: Tab; label: string }> = [
+  { id: "available", label: "В наличии" },
+  { id: "archive", label: "В частных коллекциях" },
+];
+
+export default function Gallery({ items }: Props) {
+  const [tab, setTab] = useState<Tab>("available");
+  const visible = items.filter((item) =>
+    tab === "archive" ? Boolean(item.sold) : !item.sold,
+  );
+
+  return (
+    <div className="gallery">
+      <div className="gallery__tabs" role="tablist" aria-label="Работы мастера">
+        {TABS.map(({ id, label }) => {
+          const count = items.filter((i) =>
+            id === "archive" ? Boolean(i.sold) : !i.sold,
+          ).length;
+
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`gallery-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`gallery-panel-${id}`}
+              className={`gallery__tab${tab === id ? " gallery__tab--active" : ""}`}
+              onClick={() => setTab(id)}
+            >
+              {label}
+              <span className="gallery__count" aria-hidden="true">
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        className="gallery__grid"
+        role="tabpanel"
+        id={`gallery-panel-${tab}`}
+        aria-labelledby={`gallery-tab-${tab}`}
+      >
+        {visible.map((item) => (
+          <article
+            key={item.title}
+            className={`gallery__card${item.sold ? " gallery__card--sold" : ""}`}
+          >
+            <figure className="gallery__media">
+              <img src={item.img} alt={`Гобелен «${item.title}»`} loading="lazy" decoding="async" />
+            </figure>
+
+            <div className="gallery__body">
+              <h3 className="gallery__title">{item.title}</h3>
+
+              <p className="gallery__meta">
+                {[item.size, item.tones].filter(Boolean).join(" · ")}
+              </p>
+
+              <p className="gallery__status">
+                <span className="gallery__mark" aria-hidden="true" />
+                {item.sold
+                  ? "В частной коллекции"
+                  : "Единственный экземпляр (1/1) · сертификат подлинности"}
+              </p>
+
+              <div className="gallery__footer">
+                <span
+                  className={`gallery__price${item.sold ? " gallery__price--sold" : ""}`}
+                >
+                  {item.price}
+                </span>
+                <a
+                  className="gallery__action"
+                  href="#contact"
+                  aria-label={
+                    item.sold
+                      ? `Обсудить вариацию работы «${item.title}»`
+                      : `Забронировать работу «${item.title}»`
+                  }
+                >
+                  {item.sold ? "Обсудить вариацию" : "Забронировать"}
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}

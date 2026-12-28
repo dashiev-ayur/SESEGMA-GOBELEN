@@ -1,16 +1,15 @@
 // Переменные темы и сетки
 :root {
   color-scheme: light;
-  // Светлая тема (по умолчанию, базовая)
-  --color-bg: #f0e3d7;
-  --color-surface: #ffffff;
-  --color-text: #1a1a1a;
-  --color-text-muted: #5c5c5c;
-  --color-border: #555555;
-  // --color-accent: #109a20;
-  --color-accent: #db4f0e;
-  --color-accent-fon: #f2c11d;
-  --color-danger: #ff0059e7;
+  // Светлая тема (по умолчанию, базовая): некрашеная палитра конского волоса
+  --color-bg: #f3eee4; // экрю / молочно-белый
+  --color-surface: #fbf8f2; // светлый песочный
+  --color-text: #1c1a17; // вороной / графит
+  --color-text-muted: #6e6559; // серо-коричневый (пегий)
+  --color-border: #cfc3ae; // теплый песочный
+  --color-accent: #96522f; // рыжевато-каштановый
+  --color-accent-fon: #d9c2a0; // песочный
+  --color-danger: #a33f2c;
 
   // Сетка
   --container-max: 1280px;
@@ -24,14 +23,13 @@
 
 // Тёмная тема: только по явному переключению (data-theme='dark')
 :root[data-theme="dark"] {
-  --color-bg: #000;
-  --color-surface: #171716;
-  --color-text: #ececec;
-  --color-text-muted: #a0a0a0;
-  --color-border: #474747;
-  // --color-border: #444;
-  --color-border: #4c3a1e;
-  --color-accent: #4d8dff;
+  --color-bg: #13110f; // вороной
+  --color-surface: #1d1a16; // графит
+  --color-text: #ece5d8; // экрю
+  --color-text-muted: #a79c89; // пегий
+  --color-border: #453c30; // серо-коричневый
+  --color-accent: #c88a5c; // каштановый в тени
+  --color-accent-fon: #5c4a34; // затемненный песочный
 }
 
 // Брейкпоинты
