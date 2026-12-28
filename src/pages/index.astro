@@ -598,6 +598,18 @@ const contactOptions = [
       @include up($bp-lg) {
         grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
         gap: 64px;
+        // Верхнее выравнивание: левая колонка стартует от верха секции,
+        // а не от центра высокой правой
+        align-items: start;
+      }
+    }
+
+    /* Левая колонка липнет при скролле вдоль высокой правой колонки */
+    &__content {
+      @include up($bp-lg) {
+        position: sticky;
+        top: calc(var(--header-h) + 32px);
+        align-self: start;
       }
     }
 
