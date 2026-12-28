@@ -3,9 +3,9 @@ import Layout from "../layouts/Layout.astro";
 import { ThemeToggle } from "@/components";
 import Button from "@/components/ui/Button.astro";
 import Field from "@/components/ui/Field.astro";
-import Gallery, {
+import TapestryGallery, {
   type GalleryItem,
-} from "@/components/shared/Gallery/gallery";
+} from "@/components/TapestryGallery";
 
 // Демо-данные галереи (на этапе интеграции придут из Directus)
 const works: GalleryItem[] = [
@@ -257,7 +257,7 @@ const contactOptions = [
           </p>
         </div>
 
-        <Gallery client:visible items={works} />
+        <TapestryGallery client:visible items={works} />
 
         <p class="collection__note">
           <strong>Каждая работа — 1/1.</strong> Мастер не работает на поток и не

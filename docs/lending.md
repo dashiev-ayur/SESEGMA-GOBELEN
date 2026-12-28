@@ -41,7 +41,7 @@ CMS/Directus на этом этапе **не подключён** — данны
 - Переключатель — существующий компонент `src/components/shared/ThemeToggle/theme-toggle.tsx`, в хедере страницы: `<ThemeToggle client:only="react" />`. Новых переключателей не создавалось.
 - Механика: `data-theme="light|dark"` на `<html>`; инлайн-скрипт в `src/layouts/Layout.astro` читает `localStorage.theme` до первой отрисовки; `src/store/theme.store.ts` синхронизирует состояние после монтирования и пишет обратно в `localStorage`.
 - Стартовое состояние стора всегда `light` (иначе hydration mismatch). Тёмная тема — только по явному переключению.
-- Все цвета страницы берутся из токенов: ни одного хардкода hex в `index.astro`/`gallery.scss`.
+- Все цвета страницы берутся из токенов: ни одного хардкода hex в `index.astro`/`TapestryGallery.scss`.
 
 ## Стилистика
 
@@ -82,7 +82,7 @@ Sticky, `--header-h = 64px`, полупрозрачный фон `color-mix(bg 8
 
 ### 3. Галерея `#collection`
 
-Компонент `src/components/shared/Gallery/gallery.tsx` (React-остров, `client:visible`).
+Компонент `src/components/TapestryGallery.tsx` (React-остров, `client:visible`, анимации на `motion/react`).
 
 - Проп `items: GalleryItem[]` — `{ title, img, price, sold?, size?, tones? }`.
 - Таб 1 «В наличии» (по умолчанию) — `sold !== true`; Таб 2 «В частных коллекциях» — `sold === true`. Счётчики в табах.
@@ -145,7 +145,7 @@ Sticky, `--header-h = 64px`, полупрозрачный фон `color-mix(bg 8
 | ------------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------- |
 | `src/components/ui/Button.astro`            | кнопка/ссылка    | варианты `primary` / `ghost` / `plain`, `href` → `<a>`, иначе `<button>`, флаг `block`, `focus-visible` обводка |
 | `src/components/ui/Field.astro`             | поле формы       | `label` + `input` / `textarea` / `select` по пропсам `textarea` / `options`, underline-стиль, `hint`            |
-| `src/components/shared/Gallery/gallery.tsx` | галерея с табами | клиентский остров, стили в `gallery.scss` (BEM), см. секцию 3                                                   |
+| `src/components/TapestryGallery.tsx` | галерея с табами | клиентский остров, стили в `TapestryGallery.scss` (BEM), см. секцию 3                                                   |
 | `ThemeToggle` (существующий)                | тема             | `client:only="react"`                                                                                           |
 
 Стили компонентов: React — одноимённый `.scss` рядом (BEM, не modules); Astro — `<style lang="scss">` внутри компонента; стили страницы — в `<style lang="scss">` самого `index.astro` с `@use "../styles/variables.scss" as *;`.
