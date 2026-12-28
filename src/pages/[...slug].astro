@@ -1,90 +1,37 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { getStaticPageRoutes, resolveDynamicPage } from "@/lib/router";
+import type { ResolvedPage } from "@/lib/fetchers";
+import SectionRenderer from "@/features/parse/components/section-renderer/SectionRenderer.astro";
+import type { SectionData } from "@/features/parse/types/section";
 
-import {
-  RESERVED_PATHS,
-  getAllPagesWithContent,
-  getPages,
-  getPageById,
-  buildPageTree,
-  flattenPageTree,
-  type ResolvedPage,
-} from "@/lib/fetchers";
+export const getStaticPaths = getStaticPageRoutes;
 
-// 1. Статическая генерация (SSG)
-export async function getStaticPaths() {
-  const pages = await getAllPagesWithContent();
-  const tree = buildPageTree(pages);
-  const flatNodes = flattenPageTree(tree);
-
-  const seenPaths = new Set<string>();
-  const paths = [];
-
-  for (const node of flatNodes) {
-    const cleanPath = node.fullPath.replace(/^\/+|\/+$/g, "");
-
-    // Пропускаем конфликты со статическими роутами проекта
-    if (RESERVED_PATHS.has(cleanPath)) {
-      console.warn(
-        `[Astro SSG] Страница id=${node.id} пропущена: путь "/${cleanPath}" зарезервирован системой.`,
-      );
-      continue;
-    }
-
-    // Пропускаем дубликаты URL
-    if (seenPaths.has(cleanPath)) {
-      console.warn(
-        `[Astro SSG] Дубликат маршрута "/${cleanPath}" у страницы id=${node.id} пропущен.`,
-      );
-      continue;
-    }
-    seenPaths.add(cleanPath);
-
-    const { children, fullPath, ...pageData } = node;
-
-    paths.push({
-      // В Astro для корневого URL "/" в [...slug].astro передается undefined
-      params: { slug: cleanPath === "" ? undefined : cleanPath },
-      props: { page: pageData as ResolvedPage },
-    });
-  }
-
-  return paths;
-}
-
-// 2. Рендеринг (из props при SSG или динамически при SSR / Preview)
 let page = Astro.props.page as ResolvedPage | undefined;
 
 if (!page) {
   const isPreview =
     import.meta.env.DEV || Astro.url.searchParams.get("preview") === "true";
 
-  const currentSlug = Astro.params.slug?.replace(/^\/+|\/+$/g, "") ?? "";
-
-  if (RESERVED_PATHS.has(currentSlug)) {
-    return new Response(null, { status: 404, statusText: "Not Found" });
-  }
-
-  const pages = await getPages(isPreview);
-  const flatNodes = flattenPageTree(buildPageTree(pages));
-
-  const matchedNode = flatNodes.find(
-    (node) => node.fullPath.replace(/^\/+|\/+$/g, "") === currentSlug,
-  );
-
-  if (!matchedNode) {
-    return new Response(null, { status: 404, statusText: "Not Found" });
-  }
-
-  page = (await getPageById(matchedNode.id, isPreview)) ?? undefined;
+  page = (await resolveDynamicPage(Astro.params.slug, isPreview)) ?? undefined;
 
   if (!page) {
     return new Response(null, { status: 404, statusText: "Not Found" });
   }
 }
+
+const { content, ...pageData } = page;
+
+const section: SectionData = {
+  id: page.id,
+  code: content,
+  page: pageData,
+  payload: {},
+  style: {},
+};
 ---
 
-<Layout>
+<Layout title={page.title} description={page.description}>
   <section class="container">
     <nav class="mb-6 text-sm text-gray-500">
       <a href="/sitemap" class="hover:underline">
@@ -103,7 +50,7 @@ if (!page) {
         </div>
       )}
 
-      {page.content && <div class="prose max-w-none" set:html={page.content} />}
+      {content && <SectionRenderer section={section} />}
     </article>
   </section>
 </Layout>
