@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { getPages, buildPageTree } from "@/lib/fetchers";
-import PageTreeItem from "@/components/PageTreeItem.astro";
+import { getPages, buildPageTree } from "@/services/fetchers";
+import PageTreeItem from "@/components/shared/PageTreeItem.astro";
 
 // Поддержка режима предпросмотра через query-параметр (?preview=true)
 const isPreview = Astro.url.searchParams.get("preview") === "true";

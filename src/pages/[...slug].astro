@@ -1,9 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { getStaticPageRoutes, resolveDynamicPage } from "@/lib/router";
-import type { ResolvedPage } from "@/lib/fetchers";
-import SectionRenderer from "@/features/parse/components/section-renderer/SectionRenderer.astro";
-import type { SectionData } from "@/features/parse/types/section";
+import { getStaticPageRoutes, resolveDynamicPage } from "@/services/router";
+import type { ResolvedPage } from "@/services/fetchers";
+import SectionRenderer from "@/engine/SectionRenderer.astro";
+import type { SectionData } from "@/types/section";
 
 export const getStaticPaths = getStaticPageRoutes;
 

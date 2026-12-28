@@ -1,8 +1,8 @@
 ---
 import type { HTMLTag } from "astro/types";
 import { NodeType, type HTMLElement, type Node } from "node-html-parser";
-import { isWidgetTag, resolveWidgetName } from "../../config/widgets";
-import { extractWidgetProps, containsAnyWidget } from "../../lib/html-parser";
+import { isWidgetTag, resolveWidgetName } from "../widgets";
+import { extractWidgetProps, containsAnyWidget } from "./html-parser";
 import WidgetSlot from "./WidgetSlot.astro";
 
 interface Props {

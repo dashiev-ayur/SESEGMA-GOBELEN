@@ -1,17 +1,13 @@
 ---
 import type { Node } from "node-html-parser";
-import type { WidgetProps } from "../../types/section";
-import { SHORT_WIDGET_TAGS } from "../../config/widgets";
-import { partitionSlotNodes } from "../../lib/html-parser";
+import type { WidgetProps } from "../types/section";
+import { getWidget } from "../widgets";
+import { partitionSlotNodes } from "./html-parser";
 import HtmlNode from "./HtmlNode.astro";
 
-// React-виджеты
-import { WidgetInfo } from "../../widgets/WidgetInfo";
-import { WidgetDemo } from "../../widgets/WidgetDemo";
-import { WidgetTags, WidgetTag } from "../../widgets/WidgetTags";
-
-// Astro-виджеты
-import WidgetBanner from "../../widgets/WidgetBanner.astro";
+// Astro требует статический импорт для директивы client:only,
+// поэтому клиентские виджеты подключаются явно, в обход реестра.
+import { DemoWidget } from "../widgets/demo/DemoWidget";
 
 interface Props {
   name: string;
@@ -19,38 +15,28 @@ interface Props {
   childNodes?: Node[];
 }
 
-// Все зарегистрированные имена (виджеты с префиксом widget-* указываются без префикса)
-const REGISTERED_WIDGETS = [
-  "info",
-  "demo",
-  "tags",
-  "tag",
-  ...SHORT_WIDGET_TAGS,
-] as const;
-
 const { name, props, childNodes = [] } = Astro.props;
-const isKnown = (REGISTERED_WIDGETS as readonly string[]).includes(name);
+
+const entry = getWidget(name);
+const Component = entry?.component;
 const hasChildren = childNodes.length > 0;
-const { defaultNodes, namedSlots } = partitionSlotNodes(childNodes);
+
+// Именованные слоты нужны только виджетам с поддержкой slot="..."
+const { defaultNodes, namedSlots } = entry?.slots
+  ? partitionSlotNodes(childNodes)
+  : { defaultNodes: childNodes, namedSlots: [] };
 ---
 
-{/* 1. Серверный React-виджет (<widget-info>) */}
-{name === "info" && (
-  <WidgetInfo {...(props as any)}>
+{/* Клиентский React-виджет: нужен статический импорт */}
+{entry?.clientOnly && name === "demo" && (
+  <DemoWidget client:only="react" {...props}>
     {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
-  </WidgetInfo>
+  </DemoWidget>
 )}
 
-{/* 2. Клиентский React-виджет (<widget-demo>) */}
-{name === "demo" && (
-  <WidgetDemo client:only="react" {...(props as any)}>
-    {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
-  </WidgetDemo>
-)}
-
-{/* 3. Короткий Astro-виджет (<x-banner>) с поддержкой именованных слотов */}
-{name === "x-banner" && (
-  <WidgetBanner {...(props as any)}>
+{/* Astro-виджет с именованными слотами */}
+{Component && !entry?.clientOnly && entry?.slots && (
+  <Component {...props}>
     {defaultNodes.map((child: Node) => (
       <HtmlNode node={child} />
     ))}
@@ -60,23 +46,17 @@ const { defaultNodes, namedSlots } = partitionSlotNodes(childNodes);
         <HtmlNode node={node} />
       </Fragment>
     ))}
-  </WidgetBanner>
+  </Component>
 )}
 
-{/* 4. Виджет тегов */}
-{name === "tags" && (
-  <WidgetTags {...(props as any)}>
+{/* Обычный серверный виджет */}
+{Component && !entry?.clientOnly && !entry?.slots && (
+  <Component {...props}>
     {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
-  </WidgetTags>
+  </Component>
 )}
 
-{name === "tag" && (
-  <WidgetTag {...(props as any)}>
-    {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
-  </WidgetTag>
-)}
-
-{import.meta.env.DEV && !isKnown && (
+{import.meta.env.DEV && !entry && (
   <div style="padding: 8px 12px; margin: 8px 0; border: 1px dashed #ef4444; background: #fef2f2; color: #b91c1c; font-size: 13px; border-radius: 4px;">
     Неизвестный виджет: <code>&lt;{name}&gt;</code>
   </div>

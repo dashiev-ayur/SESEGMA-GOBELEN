@@ -6,7 +6,7 @@ interface Props {
   children?: ReactNode;
 }
 
-export const WidgetDemo = ({
+export const DemoWidget = ({
   title,
   template = "default",
   children,

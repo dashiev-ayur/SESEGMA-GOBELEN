@@ -1,5 +1,5 @@
 import { parse, NodeType, type HTMLElement, type Node } from "node-html-parser";
-import { SHORT_WIDGET_TAGS } from "../config/widgets";
+import { SHORT_WIDGET_TAGS } from "../widgets";
 import type { WidgetProps } from "../types/section";
 
 export interface SlotGroup {

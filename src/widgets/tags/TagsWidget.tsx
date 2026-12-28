@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import "./WidgetTags.scss";
+import "./tags.scss";
 
 interface Props {
   children?: ReactNode;
 }
 
-export const WidgetTags = ({ children }: Props) => (
+export const TagsWidget = ({ children }: Props) => (
   <ul className="tags">{children && children}</ul>
 );
 
-export const WidgetTag = ({ children }: Props) => (
+export const TagWidget = ({ children }: Props) => (
   <li className="tags__tag">{children && children}</li>
 );
