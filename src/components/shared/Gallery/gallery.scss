@@ -1,4 +1,5 @@
-/* Галерея работ: табы «В наличии» / «В частных коллекциях» */
+/* Галерея работ: табы «В наличии» / «В частных коллекциях».
+   Асимметричная сетка: каждая четвёрка карточек содержит два широких кадра. */
 @use "../../../styles/variables.scss" as *;
 
 .gallery {
@@ -6,11 +7,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0;
-    margin-bottom: 32px;
+    margin-bottom: 40px;
     border-bottom: 1px solid var(--color-border);
 
     @include up($bp-md) {
-      margin-bottom: 48px;
+      margin-bottom: 64px;
     }
   }
 
@@ -19,16 +20,16 @@
     align-items: baseline;
     gap: 8px;
     padding: 14px 0;
-    margin-right: 28px;
+    margin-right: 32px;
+    margin-bottom: -1px;
 
     @include up($bp-md) {
-      margin-right: 44px;
+      margin-right: 48px;
     }
 
     background: none;
     border: none;
     border-bottom: 1px solid transparent;
-    margin-bottom: -1px;
     cursor: pointer;
     font-family: var(--font-heading);
     font-size: 0.85rem;
@@ -57,6 +58,7 @@
   &__count {
     font-family: var(--font-body);
     font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.04em;
     color: var(--color-text-muted);
   }
@@ -64,23 +66,78 @@
   &__grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 48px 24px;
+    gap: 80px 24px;
 
     @include up($bp-md) {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 64px 32px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 96px 32px;
     }
 
     @include up($bp-lg) {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 72px 40px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 112px 40px;
     }
+  }
+
+  &__empty {
+    grid-column: 1 / -1;
+    max-width: 46ch;
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
   }
 
   &__card {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  /* Широкий кадр для галерейного ритма — только на десктопной сетке */
+  @include up($bp-lg) {
+    &__card--wide {
+      grid-column: span 2;
+
+      .gallery__media img {
+        aspect-ratio: 16 / 10;
+      }
+    }
+  }
+
+  &__index {
+    font-family: var(--font-heading);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.18em;
+    color: var(--color-accent);
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  &__size {
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    white-space: nowrap;
   }
 
   &__media {
@@ -89,7 +146,7 @@
 
     img {
       width: 100%;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 4 / 5;
       object-fit: cover;
       transition: transform 0.6s ease;
     }
@@ -109,18 +166,10 @@
     gap: 8px;
   }
 
-  &__title {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-size: clamp(1.1rem, 2vw, 1.35rem);
-    font-weight: 300;
-    letter-spacing: 0.01em;
-    line-height: 1.2;
-  }
-
   &__meta {
     margin: 0;
-    font-size: 0.82rem;
+    max-width: 46ch;
+    font-size: 0.85rem;
     color: var(--color-text-muted);
   }
 
@@ -129,7 +178,7 @@
     align-items: flex-start;
     gap: 8px;
     margin: 4px 0 0;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-text-muted);
@@ -145,16 +194,17 @@
   }
 
   &__card--sold &__mark {
-    background: var(--color-border);
+    background: var(--color-text-muted);
   }
 
   &__footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin-top: 16px;
-    padding-top: 16px;
+    gap: 12px 16px;
+    margin-top: 14px;
+    padding-top: 14px;
     border-top: 1px solid var(--color-border);
   }
 
@@ -162,10 +212,12 @@
     font-family: var(--font-heading);
     font-size: 1.05rem;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
 
     &--sold {
-      font-size: 0.85rem;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
       font-weight: 400;
       color: var(--color-text-muted);
     }
@@ -181,9 +233,13 @@
     padding-bottom: 2px;
     transition: border-color 0.2s ease;
 
-    &:hover,
-    &:focus-visible {
+    &:hover {
       border-bottom-color: var(--color-accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 3px;
     }
   }
 }

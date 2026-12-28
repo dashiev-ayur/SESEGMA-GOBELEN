@@ -21,6 +21,13 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: "archive", label: "В частных коллекциях" },
 ];
 
+// Галерейная ритмика: во второй и третьей позиции каждой четвёрки —
+// широкие кадры (span 2), чтобы сетка не выглядела каталогом маркетплейса.
+function isWide(index: number): boolean {
+  const pos = index % 4;
+  return pos === 1 || pos === 2;
+}
+
 export default function Gallery({ items }: Props) {
   const [tab, setTab] = useState<Tab>("available");
   const visible = items.filter((item) =>
@@ -42,7 +49,7 @@ export default function Gallery({ items }: Props) {
               role="tab"
               id={`gallery-tab-${id}`}
               aria-selected={tab === id}
-              aria-controls={`gallery-panel-${id}`}
+              aria-controls="gallery-panel"
               className={`gallery__tab${tab === id ? " gallery__tab--active" : ""}`}
               onClick={() => setTab(id)}
             >
@@ -58,24 +65,47 @@ export default function Gallery({ items }: Props) {
       <div
         className="gallery__grid"
         role="tabpanel"
-        id={`gallery-panel-${tab}`}
+        id="gallery-panel"
         aria-labelledby={`gallery-tab-${tab}`}
       >
-        {visible.map((item) => (
+        {visible.length === 0 && (
+          <p className="gallery__empty">
+            Пока здесь нет работ. Загляните во вкладку «В наличии» или напишите
+            мастеру напрямую.
+          </p>
+        )}
+
+        {visible.map((item, index) => (
           <article
             key={item.title}
-            className={`gallery__card${item.sold ? " gallery__card--sold" : ""}`}
+            className={[
+              "gallery__card",
+              isWide(index) ? "gallery__card--wide" : "",
+              item.sold ? "gallery__card--sold" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
           >
+            <span className="gallery__index" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+
+            <div className="gallery__head">
+              <h3 className="gallery__title">{item.title}</h3>
+              {item.size && <span className="gallery__size">{item.size}</span>}
+            </div>
+
             <figure className="gallery__media">
-              <img src={item.img} alt={`Гобелен «${item.title}»`} loading="lazy" decoding="async" />
+              <img
+                src={item.img}
+                alt={`Гобелен «${item.title}»`}
+                loading="lazy"
+                decoding="async"
+              />
             </figure>
 
             <div className="gallery__body">
-              <h3 className="gallery__title">{item.title}</h3>
-
-              <p className="gallery__meta">
-                {[item.size, item.tones].filter(Boolean).join(" · ")}
-              </p>
+              {item.tones && <p className="gallery__meta">{item.tones}</p>}
 
               <p className="gallery__status">
                 <span className="gallery__mark" aria-hidden="true" />

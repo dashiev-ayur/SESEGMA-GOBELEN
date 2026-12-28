@@ -383,7 +383,7 @@ const contactOptions = [
       <div class="container contact__inner">
         <div class="contact__intro">
           <p class="section-label">Связь с мастером</p>
-          <h2 class="contact__title">Забронировать работу или начать диалог</h2>
+          <h2>Забронировать работу или начать диалог</h2>
           <p class="contact__text">
             Напишите пару слов о выбранной работе — или о замысле, который вам
             близок. Мастер ответит лично и расскажет о наличии, доставке и сроках.
@@ -457,6 +457,17 @@ const contactOptions = [
   @use "../styles/variables.scss" as *;
 
   /* Общие блоки */
+  a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
   .badge {
     display: inline-block;
     margin-bottom: 24px;
@@ -477,17 +488,19 @@ const contactOptions = [
     }
 
     &__title {
-      margin-bottom: 16px;
+      max-width: 22ch;
+      margin-bottom: 20px;
       font-weight: 200;
-      font-size: clamp(1.6rem, 3.4vw, 2.5rem);
-      line-height: 1.12;
-      letter-spacing: -0.01em;
+      font-size: clamp(1.85rem, 4.2vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
     }
 
     &__lead {
-      max-width: 620px;
+      max-width: 52ch;
       margin: 0;
       font-size: 1rem;
+      line-height: 1.6;
       color: var(--color-text-muted);
     }
   }
@@ -589,17 +602,19 @@ const contactOptions = [
     }
 
     &__title {
+      max-width: 17ch;
       margin-bottom: 24px;
       font-weight: 200;
-      font-size: clamp(2rem, 5.2vw, 3.6rem);
-      line-height: 1.06;
-      letter-spacing: -0.02em;
+      font-size: clamp(2.1rem, 5.6vw, 3.9rem);
+      line-height: 1.04;
+      letter-spacing: -0.025em;
     }
 
     &__lead {
-      max-width: 560px;
+      max-width: 46ch;
       margin-bottom: 32px;
       font-size: clamp(1rem, 1.4vw, 1.15rem);
+      line-height: 1.6;
       color: var(--color-text-muted);
     }
 
@@ -651,7 +666,8 @@ const contactOptions = [
 
     &__caption {
       margin-top: 12px;
-      font-size: 0.74rem;
+      max-width: 44ch;
+      font-size: 0.72rem;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--color-text-muted);
@@ -668,9 +684,10 @@ const contactOptions = [
     &__text {
       display: grid;
       gap: 20px;
-      max-width: 860px;
-      margin-bottom: 48px;
-      font-size: 1.02rem;
+      max-width: 880px;
+      margin-bottom: 56px;
+      font-size: 1rem;
+      line-height: 1.65;
       color: var(--color-text-muted);
 
       @include up($bp-md) {
@@ -704,15 +721,17 @@ const contactOptions = [
     }
 
     &__title {
-      margin-bottom: 12px;
-      font-size: 1.05rem;
-      font-weight: 400;
-      letter-spacing: 0.02em;
+      margin-bottom: 10px;
+      font-size: 1.02rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
     }
 
     &__text {
       margin: 0;
-      font-size: 0.9rem;
+      max-width: 34ch;
+      font-size: 0.86rem;
+      line-height: 1.6;
       color: var(--color-text-muted);
     }
   }
@@ -750,27 +769,44 @@ const contactOptions = [
 
     &__number {
       display: block;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       font-family: var(--font-heading);
-      font-size: 0.8rem;
-      letter-spacing: 0.16em;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.18em;
       color: var(--color-accent);
     }
 
     &__title {
       margin-bottom: 12px;
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 400;
+      line-height: 1.25;
     }
 
     &__text {
       margin: 0;
-      font-size: 0.92rem;
+      max-width: 40ch;
+      font-size: 0.9rem;
+      line-height: 1.65;
       color: var(--color-text-muted);
     }
   }
 
   /* Интерьер */
+  .interior,
+  .about,
+  .contact {
+    h2 {
+      max-width: 20ch;
+      margin-bottom: 24px;
+      font-weight: 200;
+      font-size: clamp(1.85rem, 4.2vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+  }
+
   .interior {
     &__inner {
       display: grid;
@@ -785,7 +821,8 @@ const contactOptions = [
 
     &__text {
       p {
-        max-width: 560px;
+        max-width: 54ch;
+        line-height: 1.65;
         color: var(--color-text-muted);
       }
     }
@@ -842,7 +879,9 @@ const contactOptions = [
 
     &__text {
       margin-bottom: 28px;
-      font-size: 0.92rem;
+      max-width: 46ch;
+      font-size: 0.9rem;
+      line-height: 1.65;
       color: var(--color-text-muted);
     }
   }
@@ -892,7 +931,8 @@ const contactOptions = [
 
     &__text {
       p {
-        max-width: 620px;
+        max-width: 58ch;
+        line-height: 1.65;
         color: var(--color-text-muted);
       }
     }
@@ -974,10 +1014,11 @@ const contactOptions = [
   }
 
   .faq__answer {
-    max-width: 700px;
+    max-width: 66ch;
     padding-bottom: 24px;
     margin: 0;
     font-size: 0.92rem;
+    line-height: 1.65;
     color: var(--color-text-muted);
   }
 
@@ -994,15 +1035,9 @@ const contactOptions = [
       }
     }
 
-    &__title {
-      font-weight: 200;
-      font-size: clamp(1.6rem, 3vw, 2.3rem);
-      line-height: 1.12;
-      margin-bottom: 16px;
-    }
-
     &__text {
-      max-width: 420px;
+      max-width: 44ch;
+      line-height: 1.65;
       color: var(--color-text-muted);
     }
 
@@ -1044,9 +1079,9 @@ const contactOptions = [
 
     &__hint {
       margin: 0;
+      max-width: 52ch;
       font-size: 0.72rem;
       color: var(--color-text-muted);
-      opacity: 0.8;
     }
 
     &__success {

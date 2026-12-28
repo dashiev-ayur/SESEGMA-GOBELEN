@@ -80,7 +80,7 @@ const id = `field-${name}`;
       padding: 12px 0;
       background: transparent;
       border: none;
-      border-bottom: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-text-muted);
       border-radius: 0;
       color: var(--color-text);
       transition: border-color 0.2s ease;
@@ -106,15 +106,15 @@ const id = `field-${name}`;
     }
   }
 
+  // Нативная стрелка select: не прячем, иначе нет аффорданса выбора
   select.field__control {
-    appearance: none;
     cursor: pointer;
   }
 
   textarea.field__control {
     min-height: 96px;
     resize: vertical;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-text-muted);
     padding: 12px;
   }
 </style>
