@@ -1,0 +1,46 @@
+name: Deploy Astro to GitHub Pages
+
+on:
+  # Запуск при пуше в ветку main
+  push:
+    branches: [main]
+  # Ручной запуск из вкладки Actions в GitHub
+  workflow_dispatch:
+  # Запуск по внешнему вебхуку (например, при обновлении контента в Directus)
+  repository_dispatch:
+    types: [cms-updated]
+
+# Права, необходимые для деплоя в GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Отмена старой сборки, если запущена новая
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install, build, and upload site
+        uses: withastro/action@v3
+        env:
+          PUBLIC_DIRECTUS_URL: ${{ secrets.PUBLIC_DIRECTUS_URL }}
+          DIRECTUS_SERVER_TOKEN: ${{ secrets.DIRECTUS_SERVER_TOKEN }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
