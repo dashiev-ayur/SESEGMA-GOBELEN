@@ -76,5 +76,15 @@ const jsonLd = {
     <div class="page-main">
       <slot />
     </div>
+
+    <!-- Без JS блоки с анимацией появления остаются видимыми -->
+    <noscript>
+      <style>
+        .fade-in {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
   </body>
 </html>

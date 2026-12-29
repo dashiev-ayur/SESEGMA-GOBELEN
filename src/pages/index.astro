@@ -6,6 +6,10 @@ import Field from "@/components/ui/Field.astro";
 import TapestryGallery, {
   type GalleryItem,
 } from "@/components/TapestryGallery";
+import FadeInSection from "@/components/FadeInSection";
+import MobileMenu from "@/components/MobileMenu";
+import ScrollToTop from "@/components/ScrollToTop";
+import SiteFooter from "@/components/SiteFooter";
 
 // Демо-данные галереи (на этапе интеграции придут из Directus)
 const works: GalleryItem[] = [
@@ -134,7 +138,9 @@ const contactOptions = [
   description="Единичные гобелены из некрашеного конского волоса. Ручное ткачество, сертификат подлинности, доставка по России."
   image={works[0].img}
 >
-  <a class="skip-link" href="#main">Перейти к содержанию</a>
+  <a class="skip-link" href="#main">
+    Перейти к содержанию
+  </a>
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="site-header__brand" href="#hero">
@@ -144,15 +150,13 @@ const contactOptions = [
 
       <nav class="site-header__nav" aria-label="Разделы страницы">
         <a href="#collection">Коллекция</a>
-        <a href="#craft">Ремесло</a>
-        <a href="#interior">В интерьере</a>
         <a href="#about">О мастере</a>
-        <a href="#faq">Вопросы</a>
         <a href="#contact">Контакты</a>
       </nav>
 
       <div class="site-header__actions">
         <ThemeToggle client:load />
+        <MobileMenu client:media="(max-width: 767px)" />
       </div>
     </div>
   </header>
@@ -176,7 +180,9 @@ const contactOptions = [
 
           <div class="hero__actions">
             <Button href="#collection">Смотреть коллекцию</Button>
-            <Button href="#philosophy" variant="ghost">О материале</Button>
+            <Button href="#philosophy" variant="ghost">
+              О материале
+            </Button>
           </div>
 
           <dl class="hero__facts">
@@ -220,29 +226,33 @@ const contactOptions = [
           </h2>
         </div>
 
-        <div class="philosophy__text">
-          <p>
-            Отказ от конвейера — это осознанная позиция. Тираж обезличивает
-            вещь: её можно заменить, докупить, дождаться скидки. Работа,
-            созданная в единственном экземпляре, живёт иначе: она несёт след
-            рук мастера, случайность пряди и настроение дня, в который она
-            ткалась.
-          </p>
-          <p>
-            Поэтому в мастерской нет каталога «на выбор» и срока «под ключ».
-            Есть коллекция завершённых работ — каждая со своим характером,
-            размером и набором природных оттенков.
-          </p>
-        </div>
+        <FadeInSection client:visible>
+          <div class="philosophy__text">
+            <p>
+              Отказ от конвейера — это осознанная позиция. Тираж обезличивает
+              вещь: её можно заменить, докупить, дождаться скидки. Работа,
+              созданная в единственном экземпляре, живёт иначе: она несёт след
+              рук мастера, случайность пряди и настроение дня, в который она
+              ткалась.
+            </p>
+            <p>
+              Поэтому в мастерской нет каталога «на выбор» и срока «под ключ».
+              Есть коллекция завершённых работ — каждая со своим характером,
+              размером и набором природных оттенков.
+            </p>
+          </div>
+        </FadeInSection>
 
-        <ul class="advantages">
-          {advantages.map((item) => (
-            <li class="advantages__item">
-              <h3 class="advantages__title">{item.title}</h3>
-              <p class="advantages__text">{item.text}</p>
-            </li>
-          ))}
-        </ul>
+        <FadeInSection client:visible delay={0.1}>
+          <ul class="advantages">
+            {advantages.map((item) => (
+              <li class="advantages__item">
+                <h3 class="advantages__title">{item.title}</h3>
+                <p class="advantages__text">{item.text}</p>
+              </li>
+            ))}
+          </ul>
+        </FadeInSection>
       </div>
     </section>
 
@@ -276,11 +286,15 @@ const contactOptions = [
         </div>
 
         <ol class="steps">
-          {steps.map((step) => (
+          {steps.map((step, index) => (
             <li class="steps__item">
-              <span class="steps__number" aria-hidden="true">{step.number}</span>
-              <h3 class="steps__title">{step.title}</h3>
-              <p class="steps__text">{step.text}</p>
+              <FadeInSection client:visible delay={index * 0.1}>
+                <span class="steps__number" aria-hidden="true">
+                  {step.number}
+                </span>
+                <h3 class="steps__title">{step.title}</h3>
+                <p class="steps__text">{step.text}</p>
+              </FadeInSection>
             </li>
           ))}
         </ol>
@@ -291,19 +305,21 @@ const contactOptions = [
     <section class="section interior" id="interior">
       <div class="container interior__inner">
         <div class="interior__text">
-          <h2>Гобелен в интерьере</h2>
-          <p>
-            Природная фактура работает и в строгом минимализме, и в лофте, и в
-            скандинавском доме, и в этно-пространстве. Полотно не спорит с
-            мебелью: оно смягчает звук, собирает свет и становится точкой, вокруг
-            которой держится комната.
-          </p>
-          <ul class="interior__list">
-            <li>Минимализм — тихий акцент на пустой стене</li>
-            <li>Лофт — контраст бетона и тёплой пряжи</li>
-            <li>Сканди — светлые оттенки экрю и пегого волоса</li>
-            <li>Этно — орнамент и культурный код кочевых народов</li>
-          </ul>
+          <FadeInSection client:visible>
+            <h2>Гобелен в интерьере</h2>
+            <p>
+              Природная фактура работает и в строгом минимализме, и в лофте, и в
+              скандинавском доме, и в этно-пространстве. Полотно не спорит с
+              мебелью: оно смягчает звук, собирает свет и становится точкой,
+              вокруг которой держится комната.
+            </p>
+            <ul class="interior__list">
+              <li>Минимализм — тихий акцент на пустой стене</li>
+              <li>Лофт — контраст бетона и тёплой пряжи</li>
+              <li>Сканди — светлые оттенки экрю и пегого волоса</li>
+              <li>Этно — орнамент и культурный код кочевых народов</li>
+            </ul>
+          </FadeInSection>
         </div>
 
         <aside class="gift">
@@ -312,10 +328,12 @@ const contactOptions = [
           <p class="gift__text">
             На юбилей, новоселье или для руководителя — гобелен в единственном
             экземпляре говорит больше любого тиражированного подарка. К работе
-            прилагается авторский сертификат подлинности с названием, размерами и
-            подписью мастера.
+            прилагается авторский сертификат подлинности с названием, размерами
+            и подписью мастера.
           </p>
-          <Button href="#contact" variant="ghost">Обсудить подарок</Button>
+          <Button href="#contact" variant="ghost">
+            Обсудить подарок
+          </Button>
         </aside>
       </div>
     </section>
@@ -324,7 +342,11 @@ const contactOptions = [
     <section class="section section--alt about" id="about">
       <div class="container about__inner">
         <figure class="about__portrait">
-          <div class="about__photo" role="img" aria-label="Портрет мастера в мастерской">
+          <div
+            class="about__photo"
+            role="img"
+            aria-label="Портрет мастера в мастерской"
+          >
             <span>Фото мастера в мастерской</span>
           </div>
           <figcaption class="about__caption">
@@ -386,21 +408,53 @@ const contactOptions = [
             наличии, доставке и сроках.
           </p>
 
-          <ul class="contact__links">
-            <li>
-              <a href="https://t.me/" target="_blank" rel="noopener noreferrer">Telegram</a>
-            </li>
-            <li>
-              <a href="https://wa.me/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            </li>
-            <li>
-              <a href="https://vk.com/" target="_blank" rel="noopener noreferrer">ВКонтакте</a>
-            </li>
-          </ul>
+          <dl class="contact__details">
+            <div class="contact__detail">
+              <dt>Мастерская</dt>
+              <dd>Бурятия, Улан-Удэ</dd>
+            </div>
+            <div class="contact__detail">
+              <dt>Телефон</dt>
+              <dd>
+                <a class="contact__link" href="tel:+7000000000">
+                  +7 000 000 000
+                </a>
+              </dd>
+            </div>
+            <div class="contact__detail">
+              <dt>Почта</dt>
+              <dd>
+                <a
+                  class="contact__link"
+                  href="mailto:sesegma@gobelen-buryatia.com"
+                >
+                  sesegma@gobelen-buryatia.com
+                </a>
+              </dd>
+            </div>
+            <div class="contact__detail">
+              <dt>Telegram</dt>
+              <dd>
+                <a
+                  class="contact__link"
+                  href="https://t.me"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @sesegma-gobelen
+                </a>
+              </dd>
+            </div>
+          </dl>
         </div>
 
         <form class="contact__form" action="" method="post">
-          <Field label="Имя" name="name" placeholder="Как к вам обращаться" required />
+          <Field
+            label="Имя"
+            name="name"
+            placeholder="Как к вам обращаться"
+            required
+          />
           <Field
             label="Телефон или мессенджер"
             name="contact"
@@ -418,14 +472,16 @@ const contactOptions = [
             textarea
             placeholder="Размеры стены, повод, вопрос об архиве…"
           />
-          <Button type="submit" block>Отправить запрос</Button>
+          <Button type="submit" block>
+            Отправить запрос
+          </Button>
           <p class="contact__success" role="status" aria-live="polite" hidden>
             Спасибо! Мастер свяжется с вами лично — обычно в течение дня.
           </p>
           <noscript>
             <p class="contact__hint">
-              Форма работает с включённым JavaScript. Напишите мастеру в Telegram,
-              WhatsApp или ВКонтакте — ссылки в начале раздела.
+              Форма работает с включённым JavaScript. Напишите мастеру в
+              Telegram, WhatsApp или ВКонтакте — ссылки в начале раздела.
             </p>
           </noscript>
           <p class="contact__hint">
@@ -436,12 +492,9 @@ const contactOptions = [
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <p>© {new Date().getFullYear()} Мастерская авторского гобелена</p>
-      <p>Ручное ткачество · конский волос · 1/1</p>
-    </div>
-  </footer>
+  <SiteFooter client:visible showContacts={true} />
+
+  <ScrollToTop client:idle />
 
   <script is:inline>
     // Демо-форма без бэкенда: подтверждаем отправку и очищаем поля
@@ -524,26 +577,22 @@ const contactOptions = [
     backdrop-filter: blur(12px);
 
     &__inner {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      grid-template-areas:
-        "brand actions"
-        "nav nav";
+      display: flex;
       align-items: center;
-      gap: 2px 16px;
+      gap: 12px;
       min-height: var(--header-h);
-      padding-block: 12px;
 
       @include up($bp-md) {
+        display: grid;
         grid-template-columns: auto 1fr auto;
         grid-template-areas: "brand nav actions";
         gap: 16px;
-        padding-block: 0;
       }
     }
 
     &__brand {
       grid-area: brand;
+      margin-right: auto;
       display: flex;
       align-items: baseline;
       gap: 10px;
@@ -552,6 +601,9 @@ const contactOptions = [
 
     &__actions {
       grid-area: actions;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     &__name {
@@ -572,31 +624,18 @@ const contactOptions = [
       }
     }
 
-    /* На мобильном — строка анкоров под брендом, скроллится горизонтально */
+    /* На мобильном анкоры живут в шторке MobileMenu */
     &__nav {
       grid-area: nav;
-      display: flex;
-      gap: 20px;
-      margin-inline: calc(var(--container-pad) * -1);
-      padding-inline: var(--container-pad);
-      padding-bottom: 2px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      display: none;
       font-size: 0.85rem;
       letter-spacing: 0.02em;
       color: var(--color-text-muted);
-      white-space: nowrap;
-
-      &::-webkit-scrollbar {
-        display: none;
-      }
 
       @include up($bp-md) {
+        display: flex;
         justify-content: flex-end;
         gap: 28px;
-        margin-inline: 0;
-        padding-inline: 0;
-        overflow-x: visible;
       }
 
       a {
@@ -1087,27 +1126,62 @@ const contactOptions = [
       color: var(--color-text-muted);
     }
 
-    &__links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 24px;
-      margin-top: 32px;
-      list-style: none;
+    // Контакты мастера по образцу футера: метка мелкая, значение крупнее
+    &__details {
+      display: grid;
+      gap: 20px 24px;
+      max-width: 520px;
+      margin: 32px 0;
 
-      a {
+      @include up($bp-sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    &__detail {
+      min-width: 0;
+
+      dt {
+        margin-bottom: 4px;
         font-family: var(--font-heading);
-        font-size: 0.8rem;
-        letter-spacing: 0.12em;
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: var(--color-accent);
-        border-bottom: 1px solid transparent;
-        padding-bottom: 2px;
-        transition: border-color 0.2s ease;
+        color: var(--color-text-muted);
+      }
 
-        &:hover,
-        &:focus-visible {
-          border-bottom-color: var(--color-accent);
-        }
+      dd {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 0.95rem;
+        line-height: 1.4;
+        color: var(--color-text);
+        overflow-wrap: anywhere;
+      }
+    }
+
+    &__link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-block: 6px;
+      color: var(--color-text);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--color-accent);
+        border-bottom-color: var(--color-accent);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
       }
     }
 
@@ -1139,27 +1213,6 @@ const contactOptions = [
       font-size: 0.88rem;
       line-height: 1.5;
       color: var(--color-text);
-    }
-  }
-
-  /* Футер */
-  .site-footer {
-    padding-block: 28px;
-    border-top: 1px solid var(--color-border);
-    font-size: 0.75rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-
-    &__inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-
-      p {
-        margin: 0;
-      }
     }
   }
 </style>
