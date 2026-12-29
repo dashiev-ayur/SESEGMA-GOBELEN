@@ -1,7 +1,9 @@
-// @ts-check
 import { defineConfig } from "astro/config";
-import react from "@astrojs/react";
+
+const isProd = process.env.NODE_ENV === "production";
 
 export default defineConfig({
-  integrations: [react()],
+  site: isProd ? "https://dashiev-ayur.github.io" : "http://localhost:4321",
+  base: isProd ? "/SESEGMA-GOBELEN" : "/",
+  // остальные ваши настройки (integrations и т.д.)
 });
