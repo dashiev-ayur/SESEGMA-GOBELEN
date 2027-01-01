@@ -8,6 +8,12 @@ import HtmlNode from "./HtmlNode.astro";
 // Astro требует статический импорт для директивы client:only,
 // поэтому клиентские виджеты подключаются явно, в обход реестра.
 import { DemoWidget } from "../widgets/demo/DemoWidget";
+import ThemeToggle from "../components/shared/ThemeToggle/theme-toggle";
+import MobileMenu from "../components/MobileMenu";
+import SiteFooter from "../components/SiteFooter";
+import ScrollToTop from "../components/ScrollToTop";
+import FadeInSection from "../components/FadeInSection";
+import TapestryGallery from "../components/TapestryGallery";
 
 interface Props {
   name: string;
@@ -21,6 +27,36 @@ const entry = getWidget(name);
 const Component = entry?.component;
 const hasChildren = childNodes.length > 0;
 
+// Медиазапрос из атрибута client:media, иначе стандартный для MobileMenu
+const mobileMenuMedia =
+  typeof props["client:media"] === "string"
+    ? props["client:media"]
+    : "(max-width: 767px)";
+
+// Атрибуты FadeInSection из CMS: delay может прийти как число, строка или {0.1}
+const fadeDelay = (() => {
+  const raw = props.delay;
+  if (typeof raw === "number") return raw;
+  if (typeof raw === "string") {
+    const cleaned = raw.trim().replace(/^\{|\}$/g, "");
+    const parsed = Number(cleaned);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+  return 0;
+})();
+const fadeAs = ["div", "section", "article", "li"].includes(String(props.as))
+  ? (props.as as "div" | "section" | "article" | "li")
+  : "div";
+const fadeClassName =
+  typeof props.className === "string"
+    ? props.className
+    : typeof props.class === "string"
+      ? props.class
+      : undefined;
+
+// items для галереи приходит JSON-массивом из атрибута items='[...]'
+const galleryItems = Array.isArray(props.items) ? props.items : [];
+
 // Именованные слоты нужны только виджетам с поддержкой slot="..."
 const { defaultNodes, namedSlots } = entry?.slots
   ? partitionSlotNodes(childNodes)
@@ -32,6 +68,39 @@ const { defaultNodes, namedSlots } = entry?.slots
   <DemoWidget client:only="react" {...(props as any)}>
     {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
   </DemoWidget>
+)}
+
+{/* Переключатель темы из CMS: <ThemeToggle client:load /> */}
+{entry?.clientOnly && name === "themetoggle" && <ThemeToggle client:load />}
+
+{/* Мобильное меню из CMS: <MobileMenu client:media="..." /> */}
+{entry?.clientOnly && name === "mobilemenu" && (
+  <MobileMenu client:media={mobileMenuMedia} />
+)}
+
+{/* Подвал из CMS: <widget-footer />, можно передать show-contacts="false" */}
+{entry?.clientOnly && name === "footer" && (
+  <SiteFooter client:load {...(props as any)} />
+)}
+
+{/* Кнопка возврата наверх из CMS: <widget-scrolltotop /> */}
+{entry?.clientOnly && name === "scrolltotop" && <ScrollToTop client:load />}
+
+{/* Плавное появление из CMS: <widget-fade-in client:visible delay="0.1">...</widget-fade-in> */}
+{entry?.clientOnly && name === "fade-in" && (
+  <FadeInSection
+    client:visible
+    as={fadeAs}
+    className={fadeClassName}
+    delay={fadeDelay}
+  >
+    {hasChildren && childNodes.map((child: Node) => <HtmlNode node={child} />)}
+  </FadeInSection>
+)}
+
+{/* Галерея работ из CMS: <widget-tapestry-gallery items='[...]' /> */}
+{entry?.clientOnly && name === "tapestry-gallery" && (
+  <TapestryGallery client:visible items={galleryItems as any} />
 )}
 
 {/* Astro-виджет с именованными слотами */}

@@ -25,7 +25,9 @@ if (!page) {
 // Собираем шаблон страницы: layout по page.layout или default из CMS
 const layout = await resolvePageLayout(page.layout);
 
-const { content, ...pageData } = page;
+const { content, ...pageFields } = page;
+// В контекст секций отдаём все поля страницы, включая content
+const pageData = { ...pageFields, content };
 
 // Старый способ: страница без layout рендерит свой content как секцию
 const section: SectionData = {

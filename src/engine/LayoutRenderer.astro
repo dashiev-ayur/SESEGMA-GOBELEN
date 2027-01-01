@@ -23,9 +23,10 @@ if (styleError) {
   console.error(`[LayoutRenderer #${layout.id}] SCSS error:`, styleError);
 }
 
-// Контекст Liquid: поля страницы + адрес CMS
+// Контекст Liquid: поля страницы, объект page и адрес CMS
 const context = {
   ...page,
+  page,
   cms_url: import.meta.env.PUBLIC_DIRECTUS_URL,
 };
 

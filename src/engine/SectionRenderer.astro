@@ -21,9 +21,13 @@ if (styleError) {
   console.error(`[SectionRenderer #${section.id}] SCSS error:`, styleError);
 }
 
+// Поля страницы доступны и напрямую ({{ title }}), и через {{ page.title }}
+const pageContext = section.page ?? {};
 const context = {
-  ...section.page,
+  ...pageContext,
   ...section.payload,
+  page: pageContext,
+  payload: section.payload ?? {},
   cms_url: import.meta.env.PUBLIC_DIRECTUS_URL,
 };
 

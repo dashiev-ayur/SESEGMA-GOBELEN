@@ -86,7 +86,7 @@ pages ──► layouts
    - каждая секция рендерится через `SectionRenderer`. Теги layout не входят в `WIDGET_REGISTRY` и не встраиваются в обычный контент.
 
 6. **Рендер секции.** `engine/SectionRenderer.astro`:
-   - `liquid.ts` рендерит `code` с контекстом `{...page, ...payload, cms_url}`;
+   - `liquid.ts` рендерит `code` с контекстом `{...page, ...payload, page, payload, cms_url}`: поля страницы доступны как `{{ title }}` / `{{ page.title }}`, включая `{{ page.content }}`;
    - `html-parser.ts` нормализует самозакрывающиеся виджет-теги (`<widget-info />` → `<widget-info></widget-info>`) и парсит в дерево `node-html-parser`;
    - `HtmlNode.astro` рекурсивно обходит дерево: текст → `set:html`, обычный элемент → `<Tag {...attrs}>` + рекурсия (только если внутри есть виджет, иначе `set:html` целиком), виджет-тег → `WidgetSlot`;
    - `WidgetSlot.astro` ищет виджет в реестре и рендерит его, включая именованные слоты `slot="..."`;
@@ -106,7 +106,16 @@ export const WIDGET_REGISTRY: Record<string, WidgetEntry> = {
 };
 ```
 
-- Ключ — имя после срезания префикса `widget-` (`widget-info` → `info`). Короткие теги из `SHORT_WIDGET_TAGS` (`x-banner`, `lead-form`, `price-card`) регистрируются целиком.
+- Ключ — имя после срезания префикса `widget-` (`widget-info` → `info`). Короткие теги из `SHORT_WIDGET_TAGS` (`x-banner`, `lead-form`, `price-card`, `ThemeToggle`, `MobileMenu`, `<Button>`) регистрируются целиком. `<Button>` регистрозависим: нативный `<button>` не перехватывается.
+- Клиентские компоненты из CMS (`DemoWidget`, `ThemeToggle`, `MobileMenu`, `SiteFooter`, `ScrollToTop`) подключаются в `WidgetSlot.astro` явными статическими ветками с `client:*` директивой. Теги: `<widget-footer />`, `<widget-scrolltotop />`.
+
+Обёртка с плавным появлением: `<widget-fade-in client:visible delay="0.1">...</widget-fade-in>` (`as="section|article|li|div"`, `class="..."`).
+
+Галерея: `<widget-tapestry-gallery items='{{ payload.works | json }}' />`; сетка карточек 3/2/1 колонки, фон карточек чередуется, вкладки переносятся на узких экранах.
+
+Иконки: `<widget-icon name="arrow-up" size="18" stroke-width="1.5" />`. Доступные имена — whitelist в `widgets/icon/IconWidget.tsx` (`arrow-up`, `arrow-down`, `arrow-left`, `arrow-right`, `arrow-up-right`, `chevron-*`, `phone`, `mail`, `map-pin`, `menu`, `x`, `sun`, `moon`, `check`, `plus`, `minus`, `search`, `send`, `star`, `heart`, `user`, `copy`, `external-link`). Серверный рендер, без гидратации; цвет наследуется через `currentColor`.
+
+Карточка hero: `<widget-hero-card id="<file-uuid>" />` (или `file-id="..."`). Название и описание берутся из полей `title` / `description` файла Directus через `getFileById()`; изображение — `/assets/<id>?width=900&format=webp&quality=80`. Стили карточки изолированы в её Astro-компоненте.
 - `WidgetEntry`: `component`, `clientOnly` (React-остров), `slots` (поддержка `slot="name"`).
 - Хелперы: `isWidgetTag`, `resolveWidgetName`, `getWidget`.
 - Незарегистрированный тег в `DEV` рендерит красную плашку «Неизвестный виджет», в проде — ничего.

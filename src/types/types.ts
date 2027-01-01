@@ -74,3 +74,13 @@ export interface DirectusSchema {
 export type ResolvedLayout = Omit<Layout, "sections"> & {
   sections: Section[];
 };
+
+/** Метаданные файла Directus для виджетов-карточек */
+export interface CmsFile {
+  id: string;
+  title: string | null;
+  description: string | null;
+  width: number | null;
+  height: number | null;
+  type: string | null;
+}

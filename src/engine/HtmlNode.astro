@@ -15,8 +15,10 @@ const isText = node.nodeType === NodeType.TEXT_NODE;
 const isElement = node.nodeType === NodeType.ELEMENT_NODE;
 const el = isElement ? (node as HTMLElement) : null;
 
-const tagName = el?.tagName?.toLowerCase() ?? "";
-const isWidget = isElement && isWidgetTag(tagName);
+// rawTagName сохраняет регистр: <Button> — виджет, <button> — обычный HTML
+const rawTagName = el?.rawTagName ?? el?.tagName ?? "";
+const tagName = rawTagName.toLowerCase();
+const isWidget = isElement && isWidgetTag(rawTagName);
 
 const hasNestedWidgets = Boolean(
   el && !isWidget && containsAnyWidget(el.innerHTML),

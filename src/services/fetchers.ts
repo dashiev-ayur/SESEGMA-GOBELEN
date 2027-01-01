@@ -1,6 +1,7 @@
-import { readItem, readItems, type QueryFields } from "@directus/sdk";
+import { readFile, readItem, readItems, type QueryFields } from "@directus/sdk";
 import { directus } from "./directus";
 import type {
+  CmsFile,
   DirectusSchema,
   Layout,
   Page,
@@ -316,4 +317,25 @@ export async function resolvePageLayout(
   layoutId: number | null,
 ): Promise<ResolvedLayout | null> {
   return layoutId === null ? getDefaultLayout() : getLayoutById(layoutId);
+}
+
+/**
+ * Загружает метаданные файла Directus по ID (название, описание, размеры)
+ */
+export async function getFileById(id: string): Promise<CmsFile | null> {
+  try {
+    const file = await directus.request(
+      readFile(id, {
+        fields: ["id", "title", "description", "width", "height", "type"],
+      }),
+    );
+
+    return file as CmsFile;
+  } catch (error: unknown) {
+    const status = (error as { response?: { status?: number } })?.response
+      ?.status;
+    if (status === 403 || status === 404) return null;
+    console.error(`[Directus] Failed to fetch file id=${id}:`, error);
+    throw error;
+  }
 }

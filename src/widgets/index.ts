@@ -7,6 +7,15 @@ import BannerWidget from "./banner/BannerWidget.astro";
 import { InfoWidget } from "./info/InfoWidget";
 import { DemoWidget } from "./demo/DemoWidget";
 import { TagsWidget, TagWidget } from "./tags/TagsWidget";
+import ThemeToggle from "../components/shared/ThemeToggle/theme-toggle";
+import MobileMenu from "../components/MobileMenu";
+import Button from "../components/ui/Button.astro";
+import SiteFooter from "../components/SiteFooter";
+import ScrollToTop from "../components/ScrollToTop";
+import { IconWidget } from "./icon/IconWidget";
+import HeroCardWidget from "./hero-card/HeroCardWidget.astro";
+import FadeInSection from "../components/FadeInSection";
+import TapestryGallery from "../components/TapestryGallery";
 
 /**
  * Astro-фабрику и React-компонент нельзя объединить в один union без каста,
@@ -29,6 +38,22 @@ export const WIDGET_REGISTRY: Record<string, WidgetEntry> = {
   tags: { component: TagsWidget },
   tag: { component: TagWidget },
   "x-banner": { component: BannerWidget, slots: true },
+  // Компоненты из CMS пишутся тегами <ThemeToggle> и <MobileMenu>
+  themetoggle: { component: ThemeToggle, clientOnly: true },
+  mobilemenu: { component: MobileMenu, clientOnly: true },
+  // Кнопка из CMS: <Button href="..." variant="ghost">Текст</Button>
+  button: { component: Button },
+  // Подвал и кнопка возврата наверх: <widget-footer />, <widget-scrolltotop />
+  footer: { component: SiteFooter, clientOnly: true },
+  scrolltotop: { component: ScrollToTop, clientOnly: true },
+  // Иконка из CMS: <widget-icon name="arrow-up" size="18" />
+  icon: { component: IconWidget },
+  // Карточка hero по ID файла Directus: <widget-hero-card id="..." />
+  "hero-card": { component: HeroCardWidget },
+  // Плавное появление секции: <widget-fade-in client:visible delay="0.1">...</widget-fade-in>
+  "fade-in": { component: FadeInSection, clientOnly: true },
+  // Галерея работ: <widget-tapestry-gallery items='[...]' />
+  "tapestry-gallery": { component: TapestryGallery, clientOnly: true },
 };
 
 /**
@@ -39,6 +64,10 @@ export const SHORT_WIDGET_TAGS = [
   "x-banner",
   "lead-form",
   "price-card",
+  "themetoggle",
+  "mobilemenu",
+  // Только в написании <Button>: обычный HTML <button> остаётся нативным
+  "Button",
 ] as const;
 
 export type ShortWidgetTag = (typeof SHORT_WIDGET_TAGS)[number];
@@ -48,6 +77,8 @@ export function isWidgetTag(tagName: string): boolean {
   const lower = tagName.toLowerCase();
   return (
     lower.startsWith("widget-") ||
+    // Точное совпадение нужно для регистрозависимого <Button>
+    (SHORT_WIDGET_TAGS as readonly string[]).includes(tagName) ||
     (SHORT_WIDGET_TAGS as readonly string[]).includes(lower)
   );
 }
@@ -66,4 +97,16 @@ export function getWidget(tagName: string): WidgetEntry | undefined {
   return WIDGET_REGISTRY[resolveWidgetName(tagName)];
 }
 
-export { BannerWidget, InfoWidget, DemoWidget, TagsWidget, TagWidget };
+export {
+  BannerWidget,
+  InfoWidget,
+  DemoWidget,
+  TagsWidget,
+  TagWidget,
+  ThemeToggle,
+  MobileMenu,
+  IconWidget,
+  HeroCardWidget,
+  FadeInSection,
+  TapestryGallery,
+};

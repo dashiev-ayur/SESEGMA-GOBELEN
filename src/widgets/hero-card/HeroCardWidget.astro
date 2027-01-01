@@ -1,0 +1,86 @@
+---
+import { getFileById } from "@/services/fetchers";
+
+interface Props {
+  /** ID файла из Directus */
+  id?: string;
+  /** Альтернативный атрибут file-id="..." */
+  fileId?: string;
+}
+
+const fileId = Astro.props.id ?? Astro.props.fileId;
+// Метаданные карточки берём из самого файла: title и description
+const file = fileId ? await getFileById(fileId) : null;
+
+const cmsUrl = (import.meta.env.PUBLIC_DIRECTUS_URL ?? "").replace(/\/$/, "");
+const imageUrl = file
+  ? `${cmsUrl}/assets/${file.id}?width=900&format=webp&quality=80`
+  : "";
+
+// Alt собираем из названия файла, если оно задано
+const alt = file?.title ? `Гобелен «${file.title}»` : "Гобелен";
+---
+
+{file ? (
+  <figure class="hero-card">
+    <img
+      class="hero-card__image"
+      src={imageUrl}
+      alt={alt}
+      width={file.width ?? 900}
+      height={file.height ?? 1200}
+      loading="eager"
+      decoding="async"
+    />
+    {(file.title || file.description) && (
+      <figcaption class="hero-card__caption">
+        {file.title && <>«{file.title}»</>}
+        {file.title && file.description && <> · </>}
+        {file.description && <span>{file.description}</span>}
+      </figcaption>
+    )}
+  </figure>
+) : import.meta.env.DEV ? (
+  <div class="hero-card__error">
+    Карточка hero: файл {fileId ?? "без id"} не найден
+  </div>
+) : null}
+
+<style lang="scss">
+  @use "../../styles/variables.scss" as *;
+
+  .hero-card {
+    margin: 0;
+
+    &__image {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      background: color-mix(in srgb, var(--color-accent-fon) 20%, transparent);
+    }
+
+    &__caption {
+      margin-top: 14px;
+      max-width: 44ch;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      line-height: 1.5;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+
+      span {
+        text-transform: none;
+        letter-spacing: 0.02em;
+      }
+    }
+
+    &__error {
+      padding: 12px;
+      border: 1px dashed #ef4444;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 13px;
+    }
+  }
+</style>

@@ -28,13 +28,6 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: "archive", label: "В частных коллекциях" },
 ];
 
-// Галерейная ритмика: во второй и третьей позиции каждой четвёрки —
-// широкие кадры (span 2), чтобы сетка не выглядела каталогом маркетплейса.
-function isWide(index: number): boolean {
-  const pos = index % 4;
-  return pos === 1 || pos === 2;
-}
-
 // Спокойный музейный темп: короткий сдвиг, easeOut, без пружин и подскоков.
 const cardVariants: Variants = {
   hidden: { opacity: 0, y: 16 },
@@ -191,7 +184,6 @@ export default function TapestryGallery({ items }: Props) {
                 exit={{ opacity: 0, y: 8, transition: { duration: 0.25 } }}
                 className={[
                   "gallery__card",
-                  isWide(index) ? "gallery__card--wide" : "",
                   item.sold ? "gallery__card--sold" : "",
                 ]
                   .filter(Boolean)
