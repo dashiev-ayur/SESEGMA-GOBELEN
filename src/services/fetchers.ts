@@ -33,6 +33,7 @@ const PAGE_LIST_FIELDS = [
 
 const PAGE_DETAIL_FIELDS = [
   ...PAGE_LIST_FIELDS,
+  "layout",
   "content",
 ] as const satisfies QueryFields<DirectusSchema, Page>;
 

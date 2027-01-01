@@ -1,0 +1,1218 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { ThemeToggle } from "@/components";
+import Button from "@/components/ui/Button.astro";
+import Field from "@/components/ui/Field.astro";
+import TapestryGallery, {
+  type GalleryItem,
+} from "@/components/TapestryGallery";
+import FadeInSection from "@/components/FadeInSection";
+import MobileMenu from "@/components/MobileMenu";
+import ScrollToTop from "@/components/ScrollToTop";
+import SiteFooter from "@/components/SiteFooter";
+
+// Демо-данные галереи (на этапе интеграции придут из Directus)
+const works: GalleryItem[] = [
+  {
+    title: "Хранительница очага",
+    img: "https://cms.buryatia.name/assets/be4c621a-4396-4f76-b4ae-58d8aad49781?key=system-medium-cover&v=2026-12-24T12%3A14%3A19.648Z",
+    price: "38 000 ₽",
+    size: "92 × 140 см",
+    tones: "экрю, песочный, каштановый",
+  },
+  {
+    title: "Лунный прилив",
+    img: "https://cms.buryatia.name/assets/cc2a4888-352c-4572-89e3-04aaf62f493f?key=system-medium-cover&v=2026-12-24T12%3A10%3A34.194Z",
+    price: "32 000 ₽",
+    size: "80 × 120 см",
+    tones: "молочно-белый, графит",
+  },
+  {
+    title: "Дыхание степи",
+    img: "https://cms.buryatia.name/assets/d0b37039-7c7e-42ee-827d-9bad94390d8d?key=system-medium-cover&v=2026-12-24T12%3A09%3A03.156Z",
+    price: "В частной коллекции",
+    sold: true,
+    size: "100 × 150 см",
+    tones: "пегий, теплый песочный",
+  },
+  {
+    title: "Лотос чистых вод",
+    img: "https://cms.buryatia.name/assets/c73a005f-f9f3-4202-bedf-f10b5a54d8b7?key=system-medium-cover&v=2026-12-24T12%3A06%3A26.599Z",
+    price: "35 000 ₽",
+    size: "88 × 132 см",
+    tones: "экрю, рыжевато-каштановый",
+  },
+  {
+    title: "Каменные стражи Саян",
+    img: "https://cms.buryatia.name/assets/ddcaa9d6-337d-416e-9987-e0a8e5fa55ba?key=system-medium-cover&v=2026-12-24T12%3A00%3A19.316Z",
+    price: "45 000 ₽",
+    size: "110 × 160 см",
+    tones: "графит, пегий, песочный",
+  },
+  {
+    title: "Радуга над субурганом",
+    img: "https://cms.buryatia.name/assets/22f1b931-6052-4947-b3ed-db282ccf5ee8?key=system-medium-cover&v=2026-12-24T11%3A58%3A55.614Z",
+    price: "В частной коллекции",
+    sold: true,
+    size: "96 × 144 см",
+    tones: "молочно-белый, каштановый",
+  },
+];
+
+const advantages = [
+  {
+    title: "Природная палитра",
+    text: "Цвет волоса не крашен и не выцветает: экрю, песочный, каштановый, пегий и вороной остаются живыми десятилетиями.",
+  },
+  {
+    title: "Тактильность и блеск",
+    text: "Конский волос держит форму и мягко переливается на свету — фактура полотна меняется в течение дня.",
+  },
+  {
+    title: "Культурный код",
+    text: "Орнаменты и образы кочевых народов: каждый гобелен несёт смысл оберега, а не просто украшает стену.",
+  },
+  {
+    title: "Долговечность",
+    text: "Материал прочен, не электризуется и не собирает пыль — работа переживает поколения и целые интерьеры.",
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Отбор и подготовка волоса",
+    text: "Волос сортируется вручную по длине и оттенку, промывается и проходит многоступенчатую очистку. Только после этого прядь готова лечь в основу будущего полотна.",
+  },
+  {
+    number: "02",
+    title: "Рождение образа",
+    text: "Художественный образ рождается не из каталога, а из самого материала: мастер ищет ритм, силуэт и настроение будущей работы, подбирая оттенки прядь за прядью.",
+  },
+  {
+    number: "03",
+    title: "Ручное ткачество",
+    text: "Полотно ткётся на раме вручную, без машин и конвейера. Один гобелен — десятки часов кропотливой работы и ни одного повтора.",
+  },
+];
+
+const faq = [
+  {
+    q: "Как происходит покупка и отправка?",
+    a: "Вы бронируете работу через форму или напрямую в мессенджере. После подтверждения брони гобелен упаковывается в жёсткий тубус или короб, исключающий заломы, и отправляется транспортной компанией с трек-номером и страховкой стоимости.",
+  },
+  {
+    q: "Как ухаживать за гобеленом?",
+    a: "Только сухая чистка: мягкая щётка или пылесос на минимальной тяге. Конский волос не впитывает запахи, не требует влажной химии и не выцветает — достаточно не размещать работу под прямыми солнечными лучами.",
+  },
+  {
+    q: "Можно ли заказать работу по своему эскизу?",
+    a: "Мастер не работает по типовым заказам и не тиражирует работы. Индивидуальная вариация по мотивам или эскизу возможна как отдельный деликатный диалог — напишите напрямую, чтобы обсудить идею.",
+  },
+  {
+    q: "Подтверждается ли подлинность работы?",
+    a: "Да. Каждый гобелен существует в единственном экземпляре (1/1) и сопровождается авторским сертификатом подлинности: название, размеры, использованные оттенки волоса, дата создания и подпись мастера.",
+  },
+  {
+    q: "Сколько занимает создание гобелена?",
+    a: "Срок зависит от размера и сложности образа: в среднем от нескольких недель до полутора месяцев непрерывного ручного ткачества. Точное время обсуждается только при индивидуальном обращении.",
+  },
+];
+
+const exhibitions = [
+  "Персональная выставка «Живая фактура», Улан-Удэ — 2024",
+  "Республиканская выставка декоративно-прикладного искусства — 2023",
+  "Проект «Степь в нити», коллективный показ, Иркутск — 2023",
+];
+
+const contactOptions = [
+  "Индивидуальный вопрос",
+  ...works.map((w) =>
+    w.sold ? `${w.title} — в частной коллекции` : `${w.title} — ${w.price}`,
+  ),
+];
+---
+
+<Layout
+  title="Авторские гобелены из конского волоса ручной работы"
+  description="Единичные гобелены из некрашеного конского волоса. Ручное ткачество, сертификат подлинности, доставка по России."
+  image={works[0].img}
+>
+  <a class="skip-link" href="#main">
+    Перейти к содержанию
+  </a>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="site-header__brand" href="#hero">
+        <span class="site-header__name">Конский волос</span>
+        <span class="site-header__sub">авторские гобелены</span>
+      </a>
+
+      <nav class="site-header__nav" aria-label="Разделы страницы">
+        <a href="#collection">Коллекция</a>
+        <a href="#about">О мастере</a>
+        <a href="#contact">Контакты</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <ThemeToggle client:load />
+        <MobileMenu client:media="(max-width: 767px)" />
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. Hero -->
+    <section class="hero" id="hero">
+      <div class="container hero__inner">
+        <div class="hero__content">
+          <p class="badge">Ручное ткачество · экземпляр 1/1 · без повторов</p>
+
+          <h1 class="hero__title">
+            Авторские гобелены из конского волоса ручной работы
+          </h1>
+
+          <p class="hero__lead">
+            Единичные произведения искусства с живой фактурой степи. Мастер не
+            работает на поток и не тиражирует работы — каждое полотно рождается
+            по вдохновению и существует в единственном экземпляре.
+          </p>
+
+          <div class="hero__actions">
+            <Button href="#collection">Смотреть коллекцию</Button>
+            <Button href="#philosophy" variant="ghost">
+              О материале
+            </Button>
+          </div>
+
+          <dl class="hero__facts">
+            <div class="hero__fact">
+              <dt>Материал</dt>
+              <dd>Некрашеный конский волос</dd>
+            </div>
+            <div class="hero__fact">
+              <dt>Тираж</dt>
+              <dd>1/1 · без повторов</dd>
+            </div>
+            <div class="hero__fact">
+              <dt>Подлинность</dt>
+              <dd>Сертификат мастера</dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="hero__visual">
+          <img
+            src={works[0].img}
+            alt={`Гобелен «${works[0].title}»`}
+            width="900"
+            height="1200"
+            loading="eager"
+            decoding="async"
+          />
+          <figcaption class="hero__caption">
+            «{works[0].title}» · {works[0].size} · <span>{works[0].tones}</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. Философия и материал -->
+    <section class="section section--alt philosophy" id="philosophy">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title">
+            Гобелен не повторяют. Его создают один раз — для одного дома.
+          </h2>
+        </div>
+
+        <FadeInSection client:visible>
+          <div class="philosophy__text">
+            <p>
+              Отказ от конвейера — это осознанная позиция. Тираж обезличивает
+              вещь: её можно заменить, докупить, дождаться скидки. Работа,
+              созданная в единственном экземпляре, живёт иначе: она несёт след
+              рук мастера, случайность пряди и настроение дня, в который она
+              ткалась.
+            </p>
+            <p>
+              Поэтому в мастерской нет каталога «на выбор» и срока «под ключ».
+              Есть коллекция завершённых работ — каждая со своим характером,
+              размером и набором природных оттенков.
+            </p>
+          </div>
+        </FadeInSection>
+
+        <FadeInSection client:visible delay={0.1}>
+          <ul class="advantages">
+            {advantages.map((item) => (
+              <li class="advantages__item">
+                <h3 class="advantages__title">{item.title}</h3>
+                <p class="advantages__text">{item.text}</p>
+              </li>
+            ))}
+          </ul>
+        </FadeInSection>
+      </div>
+    </section>
+
+    <!-- 3. Галерея -->
+    <section class="section collection" id="collection">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title">Работы мастера</h2>
+          <p class="section-head__lead">
+            Готовые гобелены в наличии и архив работ, уже живущих в частных
+            коллекциях.
+          </p>
+        </div>
+
+        <TapestryGallery client:visible items={works} />
+
+        <p class="collection__note">
+          <strong>Каждая работа — 1/1.</strong> Мастер не работает на поток и не
+          повторяет созданное. Работы из коллекции не тиражируются;
+          индивидуальное обращение по мотивам — только деликатный диалог, без
+          повторения уже созданного.
+        </p>
+      </div>
+    </section>
+
+    <!-- 4. Закулисье ремесла -->
+    <section class="section section--alt craft" id="craft">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title">Закулисье ремесла</h2>
+        </div>
+
+        <ol class="steps">
+          {steps.map((step, index) => (
+            <li class="steps__item">
+              <FadeInSection client:visible delay={index * 0.1}>
+                <span class="steps__number" aria-hidden="true">
+                  {step.number}
+                </span>
+                <h3 class="steps__title">{step.title}</h3>
+                <p class="steps__text">{step.text}</p>
+              </FadeInSection>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5. В интерьере и статусный подарок -->
+    <section class="section interior" id="interior">
+      <div class="container interior__inner">
+        <div class="interior__text">
+          <FadeInSection client:visible>
+            <h2>Гобелен в интерьере</h2>
+            <p>
+              Природная фактура работает и в строгом минимализме, и в лофте, и в
+              скандинавском доме, и в этно-пространстве. Полотно не спорит с
+              мебелью: оно смягчает звук, собирает свет и становится точкой,
+              вокруг которой держится комната.
+            </p>
+            <ul class="interior__list">
+              <li>Минимализм — тихий акцент на пустой стене</li>
+              <li>Лофт — контраст бетона и тёплой пряжи</li>
+              <li>Сканди — светлые оттенки экрю и пегого волоса</li>
+              <li>Этно — орнамент и культурный код кочевых народов</li>
+            </ul>
+          </FadeInSection>
+        </div>
+
+        <aside class="gift">
+          <p class="gift__label">Статусный подарок</p>
+          <h3 class="gift__title">Работа, которую невозможно повторить</h3>
+          <p class="gift__text">
+            На юбилей, новоселье или для руководителя — гобелен в единственном
+            экземпляре говорит больше любого тиражированного подарка. К работе
+            прилагается авторский сертификат подлинности с названием, размерами
+            и подписью мастера.
+          </p>
+          <Button href="#contact" variant="ghost">
+            Обсудить подарок
+          </Button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 6. О мастере -->
+    <section class="section section--alt about" id="about">
+      <div class="container about__inner">
+        <figure class="about__portrait">
+          <div
+            class="about__photo"
+            role="img"
+            aria-label="Портрет мастера в мастерской"
+          >
+            <span>Фото мастера в мастерской</span>
+          </div>
+          <figcaption class="about__caption">
+            Мастерская · ручная рама · Улан-Удэ
+          </figcaption>
+        </figure>
+
+        <div class="about__text">
+          <h2>Дарима — мастер авторского гобелена</h2>
+          <p>
+            Путь в ремесле начался с традиционного ткачества кочевых народов:
+            работа с конским волосом пришла из семейной памяти и выросла в
+            самостоятельный художественный язык. Сегодня мастер создаёт
+            станковые гобелены, где древний материал встречается с современной
+            пластикой.
+          </p>
+          <p>
+            Каждая работа ткалась вручную на раме — от первой очищенной пряди до
+            последнего узла. Мастер не берёт типовых заказов: только собственный
+            замысел или индивидуальный диалог по мотивам уже созданных работ.
+          </p>
+
+          <h3 class="about__subhead">Выставки и проекты</h3>
+          <ul class="about__exhibitions">
+            {exhibitions.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Покупка, уход и доставка -->
+    <section class="section faq" id="faq">
+      <div class="container faq__inner">
+        <div class="section-head">
+          <h2 class="section-head__title">Покупка, уход и доставка</h2>
+        </div>
+
+        <div class="faq__list">
+          {faq.map((item) => (
+            <details class="faq__item">
+              <summary class="faq__question">{item.q}</summary>
+              <p class="faq__answer">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Контакты -->
+    <section class="section section--alt contact" id="contact">
+      <div class="container contact__inner">
+        <div class="contact__intro">
+          <h2>Забронировать работу или начать диалог</h2>
+          <p class="contact__text">
+            Напишите пару слов о выбранной работе — или о замысле, который вам
+            близок. Мастер ответит лично, обычно в течение дня, и расскажет о
+            наличии, доставке и сроках.
+          </p>
+
+          <dl class="contact__details">
+            <div class="contact__detail">
+              <dt>Мастерская</dt>
+              <dd>Бурятия, Улан-Удэ</dd>
+            </div>
+            <div class="contact__detail">
+              <dt>Телефон</dt>
+              <dd>
+                <a class="contact__link" href="tel:+7000000000">
+                  +7 000 000 000
+                </a>
+              </dd>
+            </div>
+            <div class="contact__detail">
+              <dt>Почта</dt>
+              <dd>
+                <a
+                  class="contact__link"
+                  href="mailto:sesegma@gobelen-buryatia.com"
+                >
+                  sesegma@gobelen-buryatia.com
+                </a>
+              </dd>
+            </div>
+            <div class="contact__detail">
+              <dt>Telegram</dt>
+              <dd>
+                <a
+                  class="contact__link"
+                  href="https://t.me"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @sesegma-gobelen
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <form class="contact__form" action="" method="post">
+          <Field
+            label="Имя"
+            name="name"
+            placeholder="Как к вам обращаться"
+            required
+          />
+          <Field
+            label="Телефон или мессенджер"
+            name="contact"
+            placeholder="@username или +7 ..."
+            required
+          />
+          <Field
+            label="Работа или тема обращения"
+            name="work"
+            options={contactOptions}
+          />
+          <Field
+            label="Комментарий"
+            name="message"
+            textarea
+            placeholder="Размеры стены, повод, вопрос об архиве…"
+          />
+          <Button type="submit" block>
+            Отправить запрос
+          </Button>
+          <p class="contact__success" role="status" aria-live="polite" hidden>
+            Спасибо! Мастер свяжется с вами лично — обычно в течение дня.
+          </p>
+          <noscript>
+            <p class="contact__hint">
+              Форма работает с включённым JavaScript. Напишите мастеру в
+              Telegram, WhatsApp или ВКонтакте — ссылки в начале раздела.
+            </p>
+          </noscript>
+          <p class="contact__hint">
+            Демо-форма: заявки не отправляются, пока не подключена CMS.
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter client:visible showContacts={false} />
+
+  <ScrollToTop client:idle />
+
+  <script is:inline>
+    // Демо-форма без бэкенда: подтверждаем отправку и очищаем поля
+    (() => {
+      const form = document.querySelector(".contact__form");
+      if (!form) return;
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const success = form.querySelector(".contact__success");
+        const button = form.querySelector("button[type='submit']");
+        success?.removeAttribute("hidden");
+        button?.setAttribute("disabled", "disabled");
+        form.reset();
+      });
+    })();
+  </script>
+</Layout>
+
+<style lang="scss">
+  @use "../styles/variables.scss" as *;
+
+  /* Общие блоки */
+  a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  .badge {
+    display: inline-block;
+    margin-bottom: 28px;
+    padding: 7px 14px;
+    border: 1px solid var(--color-border);
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .section-head {
+    max-width: 820px;
+    margin-bottom: 44px;
+
+    @include up($bp-md) {
+      margin-bottom: 64px;
+    }
+
+    &__title {
+      max-width: 22ch;
+      margin-bottom: 20px;
+      font-weight: 200;
+      font-size: clamp(1.85rem, 4.2vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    &__lead {
+      max-width: 52ch;
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--color-text-muted);
+    }
+  }
+
+  /* Хедер */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+
+    &__inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: var(--header-h);
+
+      @include up($bp-md) {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "brand nav actions";
+        gap: 16px;
+      }
+    }
+
+    &__brand {
+      grid-area: brand;
+      margin-right: auto;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-family: var(--font-heading);
+    }
+
+    &__actions {
+      grid-area: actions;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    &__name {
+      font-size: 0.9rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    &__sub {
+      display: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+
+      @include up($bp-lg) {
+        display: inline;
+      }
+    }
+
+    /* На мобильном анкоры живут в шторке MobileMenu */
+    &__nav {
+      grid-area: nav;
+      display: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.02em;
+      color: var(--color-text-muted);
+
+      @include up($bp-md) {
+        display: flex;
+        justify-content: flex-end;
+        gap: 28px;
+      }
+
+      a {
+        padding-block: 6px;
+        border-bottom: 1px solid transparent;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+          color: var(--color-text);
+          border-bottom-color: var(--color-accent);
+        }
+      }
+    }
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: 48px 64px;
+
+    @include up($bp-lg) {
+      padding-block: 88px 104px;
+    }
+
+    &__inner {
+      display: grid;
+      gap: 40px;
+      align-items: center;
+
+      @include up($bp-lg) {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 64px;
+        // Верхнее выравнивание: левая колонка стартует от верха секции,
+        // а не от центра высокой правой
+        align-items: start;
+      }
+    }
+
+    /* Левая колонка липнет при скролле вдоль высокой правой колонки */
+    &__content {
+      @include up($bp-lg) {
+        position: sticky;
+        top: calc(var(--header-h) + 32px);
+        align-self: start;
+      }
+    }
+
+    &__title {
+      max-width: 17ch;
+      margin-bottom: 28px;
+      font-weight: 200;
+      font-size: clamp(2.2rem, 5.6vw, 4.1rem);
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+    }
+
+    &__lead {
+      max-width: 46ch;
+      margin-bottom: 36px;
+      font-size: clamp(1rem, 1.4vw, 1.12rem);
+      line-height: 1.65;
+      color: var(--color-text-muted);
+    }
+
+    &__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+
+    &__facts {
+      display: grid;
+      gap: 16px;
+      margin: 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--color-border);
+
+      @include up($bp-sm) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    &__fact {
+      dt {
+        font-family: var(--font-heading);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+        margin-bottom: 6px;
+      }
+
+      dd {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 0.95rem;
+      }
+    }
+
+    &__visual {
+      margin: 0;
+    }
+
+    &__visual img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      background: color-mix(in srgb, var(--color-accent-fon) 20%, transparent);
+    }
+
+    &__caption {
+      margin-top: 14px;
+      max-width: 44ch;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      line-height: 1.5;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+
+      span {
+        text-transform: none;
+        letter-spacing: 0.02em;
+      }
+    }
+  }
+
+  /* Философия */
+  .philosophy {
+    &__text {
+      display: grid;
+      gap: 20px;
+      max-width: 880px;
+      margin-bottom: 56px;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--color-text-muted);
+
+      @include up($bp-md) {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 40px;
+      }
+
+      p {
+        margin: 0;
+      }
+    }
+  }
+
+  .advantages {
+    display: grid;
+    gap: 32px 24px;
+    list-style: none;
+
+    @include up($bp-sm) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include up($bp-lg) {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    &__item {
+      padding-top: 20px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    &__title {
+      margin-bottom: 10px;
+      font-size: 1.02rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    &__text {
+      margin: 0;
+      max-width: 36ch;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--color-text-muted);
+    }
+  }
+
+  /* Галерея: деликатная плашка об индивидуальных обращениях без бордюрной полосы */
+  .collection__note {
+    max-width: 760px;
+    margin: 56px 0 0;
+    padding: 24px 28px;
+    border: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-accent-fon) 10%, transparent);
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+
+    @include up($bp-md) {
+      margin-top: 72px;
+      padding: 28px 36px;
+    }
+  }
+
+  /* Ремесло */
+  .steps {
+    display: grid;
+    gap: 40px 32px;
+    list-style: none;
+
+    @include up($bp-md) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    &__item {
+      padding-top: 24px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    &__number {
+      display: block;
+      margin-bottom: 18px;
+      font-family: var(--font-heading);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.18em;
+      color: var(--color-accent);
+    }
+
+    &__title {
+      margin-bottom: 12px;
+      font-size: 1.15rem;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+
+    &__text {
+      margin: 0;
+      max-width: 40ch;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--color-text-muted);
+    }
+  }
+
+  /* Интерьер */
+  .interior,
+  .about,
+  .contact {
+    h2 {
+      max-width: 20ch;
+      margin-bottom: 24px;
+      font-weight: 200;
+      font-size: clamp(1.85rem, 4.2vw, 3rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  .interior {
+    &__inner {
+      display: grid;
+      gap: 40px;
+
+      @include up($bp-lg) {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 64px;
+        align-items: start;
+      }
+    }
+
+    &__text {
+      p {
+        max-width: 54ch;
+        line-height: 1.65;
+        color: var(--color-text-muted);
+      }
+    }
+
+    &__list {
+      display: grid;
+      gap: 12px;
+      margin-top: 28px;
+      list-style: none;
+      font-size: 0.92rem;
+
+      li {
+        padding-left: 18px;
+        position: relative;
+        color: var(--color-text-muted);
+
+        &::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          top: 0.55em;
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: var(--color-accent);
+        }
+      }
+    }
+  }
+
+  .gift {
+    padding: 32px;
+    background: color-mix(in srgb, var(--color-accent-fon) 12%, transparent);
+
+    @include up($bp-md) {
+      padding: 40px;
+    }
+
+    &__label {
+      margin-bottom: 18px;
+      font-family: var(--font-heading);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-accent);
+    }
+
+    &__title {
+      margin-bottom: 16px;
+      font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+      font-weight: 200;
+      line-height: 1.2;
+    }
+
+    &__text {
+      margin-bottom: 28px;
+      max-width: 46ch;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--color-text-muted);
+    }
+  }
+
+  /* О мастере */
+  .about {
+    &__inner {
+      display: grid;
+      gap: 40px;
+
+      @include up($bp-lg) {
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        gap: 64px;
+        align-items: center;
+      }
+    }
+
+    &__portrait {
+      margin: 0;
+    }
+
+    &__photo {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 4 / 5;
+      background: color-mix(in srgb, var(--color-accent-fon) 14%, transparent);
+      font-family: var(--font-heading);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    &__caption {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    &__text {
+      p {
+        max-width: 58ch;
+        line-height: 1.65;
+        color: var(--color-text-muted);
+      }
+    }
+
+    &__subhead {
+      margin: 36px 0 16px;
+      font-family: var(--font-heading);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    &__exhibitions {
+      display: grid;
+      gap: 10px;
+      list-style: none;
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+
+      li {
+        padding-top: 10px;
+        border-top: 1px solid var(--color-border);
+      }
+    }
+  }
+
+  /* FAQ */
+  .faq__inner {
+    max-width: 900px;
+  }
+
+  .faq__list {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--color-border);
+
+    &[open] .faq__question::after {
+      transform: rotate(45deg);
+    }
+  }
+
+  .faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 20px 0;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--color-text);
+    transition: color 0.2s ease;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: "+";
+      flex-shrink: 0;
+      font-size: 1.2rem;
+      font-weight: 200;
+      color: var(--color-accent);
+      transition: transform 0.2s ease;
+    }
+
+    &:hover {
+      color: var(--color-accent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  .faq__answer {
+    max-width: 66ch;
+    padding-bottom: 24px;
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  /* Контакты */
+  .contact {
+    &__inner {
+      display: grid;
+      gap: 40px;
+
+      @include up($bp-lg) {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 80px;
+        align-items: start;
+      }
+    }
+
+    &__text {
+      max-width: 44ch;
+      line-height: 1.65;
+      color: var(--color-text-muted);
+    }
+
+    // Контакты мастера по образцу футера: метка мелкая, значение крупнее
+    &__details {
+      display: grid;
+      gap: 20px 24px;
+      max-width: 520px;
+      margin: 32px 0;
+
+      @include up($bp-sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    &__detail {
+      min-width: 0;
+
+      dt {
+        margin-bottom: 4px;
+        font-family: var(--font-heading);
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+      }
+
+      dd {
+        margin: 0;
+        font-family: var(--font-heading);
+        font-size: 0.95rem;
+        line-height: 1.4;
+        color: var(--color-text);
+        overflow-wrap: anywhere;
+      }
+    }
+
+    &__link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-block: 6px;
+      color: var(--color-text);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--color-accent);
+        border-bottom-color: var(--color-accent);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+      }
+    }
+
+    &__form {
+      display: grid;
+      gap: 24px;
+      padding: 32px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+
+      @include up($bp-md) {
+        padding: 40px;
+      }
+    }
+
+    &__hint {
+      margin: 0;
+      max-width: 52ch;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--color-text-muted);
+    }
+
+    &__success {
+      margin: 0;
+      padding: 14px 18px;
+      border: 1px solid var(--color-border);
+      background: color-mix(in srgb, var(--color-accent-fon) 20%, transparent);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--color-text);
+    }
+  }
+</style>

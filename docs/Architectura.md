@@ -32,7 +32,7 @@ src/
 ├── pages/               # Роутинг (index.astro, [...slug].astro, sitemap.astro, demo/*)
 ├── store/               # Глобальное состояние (@tanstack/react-store)
 ├── styles/              # globals.scss, variables.scss
-├── types/               # types.ts (Page, DirectusSchema), section.ts (SectionData)
+├── types/               # types.ts (Page, Layout, Section, DirectusSchema), section.ts (SectionData)
 └── assets/
 ```
 

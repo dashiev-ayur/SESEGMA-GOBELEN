@@ -1,8 +1,12 @@
 export type PageStatus = "published" | "draft" | "archived";
 
+export type LayoutStatus = PageStatus;
+export type SectionStatus = PageStatus;
+
 export interface Page {
   id: number;
   parent: number | null;
+  layout: number | null;
   slug: string | null;
 
   sort: number | null;
@@ -20,6 +24,48 @@ export interface Page {
   tags: string[] | null;
 }
 
+export interface Layout {
+  id: number;
+  sort: number | null;
+
+  tenant: number | null;
+  pid: number | null;
+
+  status: LayoutStatus | null;
+
+  name: string | null;
+  description: string | null;
+
+  code: string | null;
+  style: string | null;
+
+  /** Алиас o2m: section.layout → layouts.id */
+  sections: number[] | Section[] | null;
+}
+
+export interface Section {
+  id: number;
+  sort: number | null;
+
+  tenant: number | null;
+  pid: number | null;
+
+  layout: number | null;
+
+  status: SectionStatus | null;
+
+  name: string | null;
+  description: string | null;
+
+  payload: Record<string, unknown> | null;
+  page: number | null;
+
+  code: string | null;
+  style: string | null;
+}
+
 export interface DirectusSchema {
   pages: Page[];
+  layouts: Layout[];
+  section: Section[];
 }
