@@ -16,23 +16,17 @@ export interface CompiledStyle {
 }
 
 /**
- * Компилирует SCSS из CMS и оборачивает готовый CSS в @scope.
+ * Компилирует SCSS из CMS в обычный глобальный CSS.
  * При ошибке возвращает пустой CSS и текст ошибки — рендер страницы не падает.
  */
-export function compileScopedScss(
-  style: unknown,
-  scopeSelector: string,
-): CompiledStyle {
+export function compileScss(style: unknown): CompiledStyle {
   if (typeof style !== "string" || !style.trim()) {
     return { css: "", error: null };
   }
 
   const cached = cssCache.get(style);
   if (cached !== undefined) {
-    return {
-      css: `@scope (${scopeSelector}) { ${cached} }`,
-      error: null,
-    };
+    return { css: cached, error: null };
   }
 
   try {
@@ -42,10 +36,7 @@ export function compileScopedScss(
 
     cssCache.set(style, compiled);
 
-    return {
-      css: `@scope (${scopeSelector}) { ${compiled} }`,
-      error: null,
-    };
+    return { css: compiled, error: null };
   } catch (err) {
     return {
       css: "",

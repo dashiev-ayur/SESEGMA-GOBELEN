@@ -25,7 +25,7 @@ src/
 │   ├── HtmlNode.astro
 │   ├── WidgetSlot.astro
 │   ├── html-parser.ts
-│   ├── scss.ts            # Компиляция SCSS из CMS + @scope
+│   ├── scss.ts            # Компиляция SCSS из CMS
 │   └── liquid.ts
 ├── services/            # API и внешние данные
 │   ├── directus.ts
@@ -75,7 +75,7 @@ pages ──► layouts
      code: content,      // HTML + Liquid + виджет-теги
      page: pageData,     // поля страницы — доступны в Liquid как {{ title }} и т.д.
      payload: {},        // данные для виджетов (пока пусто)
-     style: {},          // scoped CSS для @scope (пока пусто)
+     style: {},          // SCSS-стили секции (пока пусто)
    };
    ```
 
@@ -90,7 +90,7 @@ pages ──► layouts
    - `html-parser.ts` нормализует самозакрывающиеся виджет-теги (`<widget-info />` → `<widget-info></widget-info>`) и парсит в дерево `node-html-parser`;
    - `HtmlNode.astro` рекурсивно обходит дерево: текст → `set:html`, обычный элемент → `<Tag {...attrs}>` + рекурсия (только если внутри есть виджет, иначе `set:html` целиком), виджет-тег → `WidgetSlot`;
    - `WidgetSlot.astro` ищет виджет в реестре и рендерит его, включая именованные слоты `slot="..."`;
-   - `style` оборачивается в `@scope ([data-section-<id>]) { ... }` — стили Directus не текут наружу.
+   - `style` компилируется и подключается как глобальный CSS; изоляция — BEM-имена блоков. У корневых элементов остаётся `data-section-id="<id>"` (и `data-layout-id` у layout) без дополнительных обёрток.
 
 ## Реестр виджетов
 
@@ -149,7 +149,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetEntry> = {
 
 - Глобальные: `styles/globals.scss`, `styles/variables.scss` — подключаются в `layouts/Layout.astro`.
 - Компонент: одноимённый `.scss` рядом с компонентом, **BEM, не CSS Modules**. Для Astro — `<style>` внутри `.astro`, если стили не переиспользуются.
-- Контент из CMS: `SectionRenderer` и `LayoutRenderer` компилируют `style` как SCSS (`engine/scss.ts`, доступны `tokens`: брейкпоинты и миксины), затем оборачивают готовый CSS в `@scope` (`[data-section-<id>]` / `[data-layout-<id>]`). Ошибка SCSS не ломает страницу: в DEV показывается плашка, в проде стиль пропускается.
+- Контент из CMS: `SectionRenderer` и `LayoutRenderer` компилируют `style` как SCSS (`engine/scss.ts`, доступны `tokens`: брейкпоинты и миксины) и подключают глобальный CSS прозрачно через `<style>`, без `@scope` и DOM-обёрток. Изоляция — BEM-нотация. Ошибка SCSS не ломает страницу: в DEV показывается плашка, в проде стиль пропускается.
 - Тема: `data-theme="light|dark"` на `<html>`, инлайн-скрипт в `Layout` читает `localStorage` до гидратации, `store/theme.store.ts` синхронизирует состояние после монтирования (начальное состояние всегда `light` — иначе hydration mismatch).
 
 ## Правила

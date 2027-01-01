@@ -70,6 +70,22 @@ export function parseLayoutHtml(rawHtml: string): HTMLElement {
 }
 
 /**
+ * Навешивает идентификатор на верхнеуровневые элементы вывода,
+ * чтобы у секции/layout оставался id без дополнительной DOM-обёртки.
+ */
+export function markRootElements(
+  root: HTMLElement,
+  attr: string,
+  value: string,
+): void {
+  for (const node of root.childNodes) {
+    if (node.nodeType === NodeType.ELEMENT_NODE) {
+      (node as HTMLElement).setAttribute(attr, value);
+    }
+  }
+}
+
+/**
  * Проверяет, есть ли внутри HTML-строки хотя бы один виджет (с префиксом или короткий)
  */
 export function containsAnyWidget(html: string): boolean {

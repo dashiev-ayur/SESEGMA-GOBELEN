@@ -57,6 +57,7 @@ function toSectionData(section: Section): SectionData {
 
 {isText && <Fragment set:html={node.rawText} />}
 
+{/* header и footer рендерятся без обёрток — sticky не ограничивается родителем */}
 {isLayoutSlot &&
   tagName === "section-header" &&
   headerSection && <SectionRenderer section={toSectionData(headerSection)} />}

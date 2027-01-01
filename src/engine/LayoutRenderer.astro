@@ -1,8 +1,8 @@
 ---
 import type { ResolvedLayout } from "../types/types";
 import { liquidEngine } from "./liquid";
-import { parseLayoutHtml } from "./html-parser";
-import { compileScopedScss } from "./scss";
+import { markRootElements, parseLayoutHtml } from "./html-parser";
+import { compileScss } from "./scss";
 import LayoutNode from "./LayoutNode.astro";
 
 interface Props {
@@ -12,13 +12,8 @@ interface Props {
 
 const { layout, page } = Astro.props;
 
-// Уникальный атрибут нужен для @scope: стили layout не текут наружу
-const scopeAttr = `data-layout-${layout.id}`;
-// SCSS из CMS компилируется и изолируется через @scope
-const { css: scopedCss, error: styleError } = compileScopedScss(
-  layout.style,
-  `[${scopeAttr}]`,
-);
+// SCSS из CMS компилируется в глобальный CSS; изоляция — через BEM-классы
+const { css: compiledCss, error: styleError } = compileScss(layout.style);
 if (styleError) {
   console.error(`[LayoutRenderer #${layout.id}] SCSS error:`, styleError);
 }
@@ -41,10 +36,12 @@ try {
 }
 
 const root = parseLayoutHtml(rawHtml);
+// id layout остаётся на корневых элементах, без лишней DOM-обёртки
+markRootElements(root, "data-layout-id", String(layout.id));
 ---
 
-<div {...{ [scopeAttr]: "" }}>
-  {scopedCss && <style set:html={scopedCss} />}
+<Fragment>
+  {compiledCss && <style set:html={compiledCss} />}
 
   {styleError && import.meta.env.DEV ? (
     <pre style="padding: 12px; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; overflow-x: auto;">
@@ -61,4 +58,4 @@ const root = parseLayoutHtml(rawHtml);
       <LayoutNode node={node} page={page} sections={layout.sections} />
     ))
   )}
-</div>
+</Fragment>

@@ -1,8 +1,8 @@
 ---
 import type { SectionData } from "../types/section";
 import { liquidEngine } from "./liquid";
-import { parseSectionHtml } from "./html-parser";
-import { compileScopedScss } from "./scss";
+import { markRootElements, parseSectionHtml } from "./html-parser";
+import { compileScss } from "./scss";
 import HtmlNode from "./HtmlNode.astro";
 
 interface Props {
@@ -11,12 +11,8 @@ interface Props {
 
 const { section } = Astro.props;
 
-const scopeAttr = `data-section-${section.id}`;
-// SCSS из CMS компилируется и изолируется через @scope
-const { css: scopedCss, error: styleError } = compileScopedScss(
-  section.style,
-  `[${scopeAttr}]`,
-);
+// SCSS из CMS компилируется в глобальный CSS; изоляция — через BEM-классы
+const { css: compiledCss, error: styleError } = compileScss(section.style);
 if (styleError) {
   console.error(`[SectionRenderer #${section.id}] SCSS error:`, styleError);
 }
@@ -42,10 +38,12 @@ try {
 }
 
 const root = parseSectionHtml(rawHtml);
+// id секции остаётся на корневых элементах, без лишней DOM-обёртки
+markRootElements(root, "data-section-id", String(section.id));
 ---
 
-<div {...{ [scopeAttr]: "" }}>
-  {scopedCss && <style set:html={scopedCss} />}
+<Fragment>
+  {compiledCss && <style set:html={compiledCss} />}
 
   {styleError && import.meta.env.DEV ? (
     <pre style="padding: 12px; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; overflow-x: auto;">
@@ -60,4 +58,4 @@ const root = parseSectionHtml(rawHtml);
   ) : (
     root.childNodes.map((node) => <HtmlNode node={node} />)
   )}
-</div>
+</Fragment>
