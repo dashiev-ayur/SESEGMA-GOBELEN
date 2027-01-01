@@ -69,3 +69,8 @@ export interface DirectusSchema {
   layouts: Layout[];
   section: Section[];
 }
+
+/** Layout с загруженными опубликованными секциями */
+export type ResolvedLayout = Omit<Layout, "sections"> & {
+  sections: Section[];
+};

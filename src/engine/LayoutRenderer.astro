@@ -1,0 +1,63 @@
+---
+import type { ResolvedLayout } from "../types/types";
+import { liquidEngine } from "./liquid";
+import { parseLayoutHtml } from "./html-parser";
+import { compileScopedScss } from "./scss";
+import LayoutNode from "./LayoutNode.astro";
+
+interface Props {
+  layout: ResolvedLayout;
+  page: Record<string, unknown>;
+}
+
+const { layout, page } = Astro.props;
+
+// Уникальный атрибут нужен для @scope: стили layout не текут наружу
+const scopeAttr = `data-layout-${layout.id}`;
+// SCSS из CMS компилируется и изолируется через @scope
+const { css: scopedCss, error: styleError } = compileScopedScss(
+  layout.style,
+  `[${scopeAttr}]`,
+);
+if (styleError) {
+  console.error(`[LayoutRenderer #${layout.id}] SCSS error:`, styleError);
+}
+
+// Контекст Liquid: поля страницы + адрес CMS
+const context = {
+  ...page,
+  cms_url: import.meta.env.PUBLIC_DIRECTUS_URL,
+};
+
+let rawHtml = "";
+let renderError: string | null = null;
+
+try {
+  rawHtml = await liquidEngine.parseAndRender(layout.code ?? "", context);
+} catch (err) {
+  renderError = err instanceof Error ? err.message : String(err);
+  console.error(`[LayoutRenderer #${layout.id}] Liquid error:`, err);
+}
+
+const root = parseLayoutHtml(rawHtml);
+---
+
+<div {...{ [scopeAttr]: "" }}>
+  {scopedCss && <style set:html={scopedCss} />}
+
+  {styleError && import.meta.env.DEV ? (
+    <pre style="padding: 12px; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; overflow-x: auto;">
+      Ошибка SCSS в layout #{layout.id}: {styleError}
+    </pre>
+  ) : null}
+
+  {renderError && import.meta.env.DEV ? (
+    <pre style="padding: 12px; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; overflow-x: auto;">
+      Ошибка Liquid в layout #{layout.id}: {renderError}
+    </pre>
+  ) : (
+    root.childNodes.map((node) => (
+      <LayoutNode node={node} page={page} sections={layout.sections} />
+    ))
+  )}
+</div>

@@ -2,6 +2,7 @@
 import type { SectionData } from "../types/section";
 import { liquidEngine } from "./liquid";
 import { parseSectionHtml } from "./html-parser";
+import { compileScopedScss } from "./scss";
 import HtmlNode from "./HtmlNode.astro";
 
 interface Props {
@@ -11,10 +12,14 @@ interface Props {
 const { section } = Astro.props;
 
 const scopeAttr = `data-section-${section.id}`;
-const scopedCss =
-  typeof section.style === "string" && section.style.trim()
-    ? `@scope ([${scopeAttr}]) { ${section.style} }`
-    : "";
+// SCSS из CMS компилируется и изолируется через @scope
+const { css: scopedCss, error: styleError } = compileScopedScss(
+  section.style,
+  `[${scopeAttr}]`,
+);
+if (styleError) {
+  console.error(`[SectionRenderer #${section.id}] SCSS error:`, styleError);
+}
 
 const context = {
   ...section.page,
@@ -37,6 +42,12 @@ const root = parseSectionHtml(rawHtml);
 
 <div {...{ [scopeAttr]: "" }}>
   {scopedCss && <style set:html={scopedCss} />}
+
+  {styleError && import.meta.env.DEV ? (
+    <pre style="padding: 12px; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; overflow-x: auto;">
+      Ошибка SCSS в секции #{section.id}: {styleError}
+    </pre>
+  ) : null}
 
   {renderError && import.meta.env.DEV ? (
     <pre style="padding: 12px; background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; overflow-x: auto;">

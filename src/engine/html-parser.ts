@@ -35,6 +35,40 @@ export function parseSectionHtml(rawHtml: string): HTMLElement {
   });
 }
 
+/** Служебные теги layout: в обычный контент не встраиваются */
+export const LAYOUT_TAGS = [
+  "section-header",
+  "section-main",
+  "section-footer",
+] as const;
+
+const LAYOUT_TAG_LIST = LAYOUT_TAGS.join("|");
+const LAYOUT_TAG_REGEX = new RegExp(`<(${LAYOUT_TAG_LIST})(?:\\s|>|\\/)`, "i");
+const SELF_CLOSING_LAYOUT_TAG_REGEX = new RegExp(
+  `<(${LAYOUT_TAG_LIST})([^>]*?)\\s*\\/>`,
+  "gi",
+);
+
+/** Является ли тег служебным тегом layout */
+export function isLayoutTag(tagName: string): boolean {
+  return (LAYOUT_TAGS as readonly string[]).includes(tagName.toLowerCase());
+}
+
+/** Есть ли в HTML служебный тег layout */
+export function containsLayoutTag(html: string): boolean {
+  return LAYOUT_TAG_REGEX.test(html);
+}
+
+/** Парсит HTML layout, предварительно нормализуя самозакрывающиеся служебные теги */
+export function parseLayoutHtml(rawHtml: string): HTMLElement {
+  const normalizedLayoutHtml = rawHtml.replace(
+    SELF_CLOSING_LAYOUT_TAG_REGEX,
+    "<$1$2></$1>",
+  );
+
+  return parseSectionHtml(normalizedLayoutHtml);
+}
+
 /**
  * Проверяет, есть ли внутри HTML-строки хотя бы один виджет (с префиксом или короткий)
  */

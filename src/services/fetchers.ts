@@ -1,6 +1,12 @@
 import { readItem, readItems, type QueryFields } from "@directus/sdk";
 import { directus } from "./directus";
-import type { DirectusSchema, Page } from "@/types/types";
+import type {
+  DirectusSchema,
+  Layout,
+  Page,
+  ResolvedLayout,
+  Section,
+} from "@/types/types";
 
 // Статические маршруты проекта, которые не должны перезаписываться из CMS
 export const RESERVED_PATHS = new Set(["sitemap", "404", "api"]);
@@ -197,4 +203,117 @@ export function flattenPageTree<T>(nodes: TreeNode<T>[]): TreeNode<T>[] {
     }
   }
   return result;
+}
+
+const LAYOUT_FIELDS = [
+  "id",
+  "sort",
+  "tenant",
+  "status",
+  "name",
+  "description",
+  "style",
+  "pid",
+  "code",
+] as const satisfies QueryFields<DirectusSchema, Layout>;
+
+const SECTION_FIELDS = [
+  "id",
+  "sort",
+  "tenant",
+  "status",
+  "payload",
+  "code",
+  "style",
+  "name",
+  "page",
+  "layout",
+  "description",
+  "pid",
+] as const satisfies QueryFields<DirectusSchema, Section>;
+
+/**
+ * Загружает опубликованные секции layout плоским списком
+ */
+async function getSectionsByLayout(layoutId: number): Promise<Section[]> {
+  const sections = await directus.request(
+    readItems("section", {
+      limit: -1,
+      filter: {
+        status: { _eq: "published" },
+        layout: { _eq: layoutId },
+      },
+      fields: [...SECTION_FIELDS],
+      sort: ["sort", "id"],
+    }),
+  );
+
+  return sections as Section[];
+}
+
+/**
+ * Загружает опубликованный layout по ID вместе с секциями
+ */
+export async function getLayoutById(
+  id: number,
+): Promise<ResolvedLayout | null> {
+  try {
+    const layouts = await directus.request(
+      readItems("layouts", {
+        limit: 1,
+        filter: {
+          id: { _eq: id },
+          status: { _eq: "published" },
+        },
+        fields: [...LAYOUT_FIELDS],
+      }),
+    );
+
+    const layout = layouts[0];
+    if (!layout) return null;
+
+    return {
+      ...(layout as Omit<ResolvedLayout, "sections">),
+      sections: await getSectionsByLayout(layout.id),
+    };
+  } catch (error: unknown) {
+    const status = (error as { response?: { status?: number } })?.response
+      ?.status;
+    if (status === 403 || status === 404) return null;
+    console.error(`[Directus] Failed to fetch layout id=${id}:`, error);
+    throw error;
+  }
+}
+
+/**
+ * Загружает layout с именем default (для страниц без page.layout)
+ */
+export async function getDefaultLayout(): Promise<ResolvedLayout | null> {
+  const layouts = await directus.request(
+    readItems("layouts", {
+      limit: 1,
+      filter: {
+        name: { _eq: "default" },
+        status: { _eq: "published" },
+      },
+      fields: [...LAYOUT_FIELDS],
+    }),
+  );
+
+  const layout = layouts[0];
+  if (!layout) return null;
+
+  return {
+    ...(layout as Omit<ResolvedLayout, "sections">),
+    sections: await getSectionsByLayout(layout.id),
+  };
+}
+
+/**
+ * Возвращает layout для страницы: по page.layout или default
+ */
+export async function resolvePageLayout(
+  layoutId: number | null,
+): Promise<ResolvedLayout | null> {
+  return layoutId === null ? getDefaultLayout() : getLayoutById(layoutId);
 }

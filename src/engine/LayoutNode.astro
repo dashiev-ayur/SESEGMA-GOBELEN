@@ -1,0 +1,85 @@
+---
+import type { HTMLTag } from "astro/types";
+import { NodeType, type HTMLElement, type Node } from "node-html-parser";
+import type { Section } from "../types/types";
+import type { SectionData } from "../types/section";
+import { containsLayoutTag, isLayoutTag } from "./html-parser";
+import HtmlNode from "./HtmlNode.astro";
+import SectionRenderer from "./SectionRenderer.astro";
+
+interface Props {
+  node: Node;
+  page: Record<string, unknown>;
+  sections: Section[];
+}
+
+const { node, page, sections } = Astro.props;
+
+const isText = node.nodeType === NodeType.TEXT_NODE;
+const isElement = node.nodeType === NodeType.ELEMENT_NODE;
+const el = isElement ? (node as HTMLElement) : null;
+
+const tagName = el?.tagName?.toLowerCase() ?? "";
+// Служебный тег layout (section-header / section-main / section-footer)
+const isLayoutSlot = isElement && isLayoutTag(tagName);
+
+// Ищем вложенные служебные теги, чтобы рекурсивно обойти обычные обёртки
+const hasNestedLayoutSlots = Boolean(
+  el && !isLayoutSlot && containsLayoutTag(el.innerHTML),
+);
+
+const Tag = (isElement && !isLayoutSlot ? tagName : "div") as HTMLTag;
+
+// Секции header/footer ищутся по имени в нижнем регистре
+const headerSection = sections.find(
+  (section) => section.name?.toLowerCase() === "header",
+);
+const footerSection = sections.find(
+  (section) => section.name?.toLowerCase() === "footer",
+);
+// section-main выводит все остальные секции в собранном порядке
+const mainSections = sections.filter((section) => {
+  const name = section.name?.toLowerCase();
+  return name !== "header" && name !== "footer";
+});
+
+// Превращает запись section из Directus в данные для SectionRenderer
+function toSectionData(section: Section): SectionData {
+  return {
+    id: section.id,
+    code: section.code,
+    style: section.style,
+    page,
+    payload: section.payload ?? {},
+  };
+}
+---
+
+{isText && <Fragment set:html={node.rawText} />}
+
+{isLayoutSlot &&
+  tagName === "section-header" &&
+  headerSection && <SectionRenderer section={toSectionData(headerSection)} />}
+
+{isLayoutSlot &&
+  tagName === "section-footer" &&
+  footerSection && <SectionRenderer section={toSectionData(footerSection)} />}
+
+{isLayoutSlot &&
+  tagName === "section-main" &&
+  mainSections.map((section) => (
+    <SectionRenderer section={toSectionData(section)} />
+  ))}
+
+{isElement && !isLayoutSlot && el && hasNestedLayoutSlots && (
+  <Tag {...el.attributes}>
+    {el.childNodes.map((child: Node) => (
+      <Astro.self node={child} page={page} sections={sections} />
+    ))}
+  </Tag>
+)}
+
+{/* Обычные элементы и виджеты внутри layout рендерит существующий HtmlNode */}
+{isElement && !isLayoutSlot && el && !hasNestedLayoutSlots && (
+  <HtmlNode node={node} />
+)}

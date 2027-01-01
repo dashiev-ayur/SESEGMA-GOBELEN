@@ -20,9 +20,12 @@ src/
 │   └── tags/            # TagsWidget.tsx, tags.scss
 ├── engine/              # Ядро рендеринга контента из Directus
 │   ├── SectionRenderer.astro
+│   ├── LayoutRenderer.astro  # Рендер layout-шаблона страницы
+│   ├── LayoutNode.astro      # Обход layout: section-header/main/footer
 │   ├── HtmlNode.astro
 │   ├── WidgetSlot.astro
 │   ├── html-parser.ts
+│   ├── scss.ts            # Компиляция SCSS из CMS + @scope
 │   └── liquid.ts
 ├── services/            # API и внешние данные
 │   ├── directus.ts
@@ -61,7 +64,8 @@ pages ──► layouts
 
 1. **SSG.** `pages/[...slug].astro` экспортирует `getStaticPaths = getStaticPageRoutes` — `services/fetchers` одним запросом тянет все опубликованные страницы с `content`, `services/router` строит дерево (`parent`), разворачивает в плоский список путей и отдаёт `props.page`.
 2. **SSR / preview.** Если `props.page` нет (или `?preview=true`, или `NODE_ENV=development`) — `resolveDynamicPage(slug, isPreview)` находит страницу по `fullPath` и догружает её через `getPageById`.
-3. **Сборка секции.** Страница превращается в `SectionData`:
+3. **Выбор layout.** `resolvePageLayout(page.layout)`: если `page.layout` задан — загружается layout по ID, если `null` — layout с `name = "default"`. Берутся только `published` записи; секции тянутся плоско с сортировкой `sort`, `id`.
+4. **Сборка секции.** Если layout не найден — fallback на `page.content`:
 
    ```ts
    const { content, ...pageData } = page;
@@ -75,7 +79,13 @@ pages ──► layouts
    };
    ```
 
-4. **Рендер.** `engine/SectionRenderer.astro`:
+5. **Рендер layout.** `engine/LayoutRenderer.astro` рендерит `layout.code` через Liquid и `parseLayoutHtml`. `LayoutNode.astro` обрабатывает изолированные служебные теги:
+   - `section-header` → секция с `name = "header"`, если есть;
+   - `section-footer` → секция с `name = "footer"`, если есть;
+   - `section-main` → все остальные секции плоским списком в порядке `sort`, `id`;
+   - каждая секция рендерится через `SectionRenderer`. Теги layout не входят в `WIDGET_REGISTRY` и не встраиваются в обычный контент.
+
+6. **Рендер секции.** `engine/SectionRenderer.astro`:
    - `liquid.ts` рендерит `code` с контекстом `{...page, ...payload, cms_url}`;
    - `html-parser.ts` нормализует самозакрывающиеся виджет-теги (`<widget-info />` → `<widget-info></widget-info>`) и парсит в дерево `node-html-parser`;
    - `HtmlNode.astro` рекурсивно обходит дерево: текст → `set:html`, обычный элемент → `<Tag {...attrs}>` + рекурсия (только если внутри есть виджет, иначе `set:html` целиком), виджет-тег → `WidgetSlot`;
@@ -120,6 +130,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetEntry> = {
 - `getPages(isPreview)` — список без `content` (дерево, меню, sitemap);
 - `getAllPagesWithContent()` — все опубликованные страницы с контентом (SSG, один запрос);
 - `getPageById(id, isPreview)` — точечная загрузка (SSR/preview);
+- `getLayoutById(id)` / `getDefaultLayout()` / `resolvePageLayout(layoutId)` — layout с опубликованными секциями (`ResolvedLayout`), fallback на `default` при `page.layout = null`;
 - `buildPageTree` / `flattenPageTree` — дерево по `parent`, плоский список с `fullPath`;
 - типы `ResolvedPage`, `PageListItem`, `PageTreeNode`; `normalizeSlug` чистит slug (крайние слэши, пробелы → дефисы, небезопасные символы), `"/"`/`index` → `index`, пустой → `page_<id>`.
 
@@ -129,7 +140,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetEntry> = {
 
 - Глобальные: `styles/globals.scss`, `styles/variables.scss` — подключаются в `layouts/Layout.astro`.
 - Компонент: одноимённый `.scss` рядом с компонентом, **BEM, не CSS Modules**. Для Astro — `<style>` внутри `.astro`, если стили не переиспользуются.
-- Контент из CMS: `SectionRenderer` оборачивает `section.style` в `@scope`, изоляция без ручных префиксов классов.
+- Контент из CMS: `SectionRenderer` и `LayoutRenderer` компилируют `style` как SCSS (`engine/scss.ts`, доступны `tokens`: брейкпоинты и миксины), затем оборачивают готовый CSS в `@scope` (`[data-section-<id>]` / `[data-layout-<id>]`). Ошибка SCSS не ломает страницу: в DEV показывается плашка, в проде стиль пропускается.
 - Тема: `data-theme="light|dark"` на `<html>`, инлайн-скрипт в `Layout` читает `localStorage` до гидратации, `store/theme.store.ts` синхронизирует состояние после монтирования (начальное состояние всегда `light` — иначе hydration mismatch).
 
 ## Правила
