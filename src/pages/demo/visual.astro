@@ -1,0 +1,45 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import type { ResolvedPage } from "@/services/fetchers";
+import { resolveDynamicPage } from "@/services/router";
+import { setAttr } from "@directus/visual-editing";
+
+const page: ResolvedPage | null = await resolveDynamicPage("/", false);
+
+if (!page) {
+  return new Response(null, { status: 404, statusText: "Not Found" });
+}
+
+const directusUrl = import.meta.env.PUBLIC_DIRECTUS_URL;
+---
+
+<Layout>
+  <section class="container">
+    <h1
+      data-directus={setAttr({
+        collection: "pages",
+        item: page.id,
+        fields: "title",
+        mode: "popover", // откроет компактное всплывающее окно; для полной боковой панели используйте "drawer"
+      })}
+    >
+      {page.title}
+    </h1>
+  </section>
+</Layout>
+
+<script define:vars={{ directusUrl }}>
+  import { apply } from "@directus/visual-editing";
+
+  // Инициализируем Visual Editor только когда страница открыта внутри iframe Directus
+  if (directusUrl) {
+    apply({ directusUrl });
+  }
+</script>
+
+<style lang="scss">
+  h1 {
+    margin: 40px;
+    font-size: 24px;
+  }
+</style>
